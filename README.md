@@ -32,7 +32,9 @@ CampusPulse lets students report campus service problems (Wi-Fi, academics, libr
 │   ├── config.php          # Database connection and CORS headers
 │   ├── interactions.php    # Votes, comments and seen status
 │   └── cacert.pem          # CA certificates for Google token checks
-├── app.py                  # Flask AI service
+├── ai_service/
+│   ├── app.py              # Flask AI service
+│   └── requirements.txt    # Python packages
 ├── index.html              # Frontend
 ├── database.sql            # Schema and default accounts
 └── campuspulse_seed_data.sql   # Sample students, faculty and staff
@@ -54,8 +56,8 @@ CampusPulse lets students report campus service problems (Wi-Fi, academics, libr
 5. Start the AI service:
 
    ```bash
-   pip install flask flask-cors
-   python app.py
+   pip install -r ai_service/requirements.txt
+   python ai_service/app.py
    ```
 
 6. Open <http://localhost/campuspulse/index.html>.
