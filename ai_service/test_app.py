@@ -66,6 +66,16 @@ class AIServiceTest(unittest.TestCase):
         result = self.post("analyze", {"text": "Water leak at the back of the hostel"})
         self.assertEqual(result["suggested_category"], "Hostel")
 
+    # TC10: chat answers a Wi-Fi question
+    def test_chat_wifi(self):
+        result = self.post("chat", {"message": "wifi problem"})
+        self.assertIn("room code", result["reply"])
+
+    # TC11: chat answers a parking question
+    def test_chat_parking(self):
+        result = self.post("chat", {"message": "where is parking?"})
+        self.assertIn("G1", result["reply"])
+
 
 if __name__ == "__main__":
     unittest.main()
