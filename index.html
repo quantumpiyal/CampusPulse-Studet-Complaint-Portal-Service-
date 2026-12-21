@@ -11,6 +11,7 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <style>
     /* =====================================================================
@@ -222,24 +223,25 @@
       padding: 32px;
     }
     .login-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--surface);
-      padding: 5px;
-      border-radius: 14px;
-      margin: 18px 0;
-    }
-    .login-tab {
-      padding: 10px;
-      border-radius: 10px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s;
-    }
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  background: var(--surface);
+  padding: 5px;
+  border-radius: 14px;
+  margin: 18px 0;
+}
+.login-tab {
+  padding: 10px 6px;
+  font-size: 0.85rem;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+}
     .login-tab.active {
       background: var(--accent);
       color: #fff;
@@ -747,6 +749,7 @@
         <p class="small muted">Student Complaint &amp; Service Portal</p>
       </div>
 
+      <!-- Student / Admin Switcher -->
       <div class="login-tabs">
         <button type="button" class="login-tab active" id="loginTabStudent" onclick="switchLoginTab('student')">
           <i class="fa-solid fa-user-graduate"></i> Student
@@ -756,24 +759,52 @@
         </button>
       </div>
 
-      <form onsubmit="handleLogin(event)">
+      <!-- 1. SIGN IN FORM (Student / Admin) -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
         <div style="margin-bottom:12px;">
-          <label class="small bold" id="loginIdLabel" style="display:block;margin-bottom:5px;">10-Digit Student ID</label>
-          <input type="text" id="loginIdInput" class="input" placeholder="e.g., 2231279642 (starts with 223/231/242/253)" required>
+          <label class="small bold" id="loginIdLabel" style="display:block;margin-bottom:5px;">Student ID or Gmail</label>
+          <input type="text" id="loginIdInput" class="input" placeholder="e.g., 2231279642 or name@gmail.com" required>
         </div>
 
-        <div id="loginPassWrap" class="hidden" style="margin-bottom:12px;">
-          <label class="small bold" style="display:block;margin-bottom:5px;">Admin Password</label>
-          <input type="password" id="loginPassInput" class="input" placeholder="Enter password (admin)">
+        <div id="loginPassWrap" style="margin-bottom:12px;">
+          <label class="small bold" id="loginPassLabel" style="display:block;margin-bottom:5px;">Password</label>
+          <input type="password" id="loginPassInput" class="input" placeholder="Enter your password">
         </div>
 
-        <div id="loginError" class="badge badge-red hidden" style="width:100%;justify-content:center;padding:8px;margin-bottom:12px;"></div>
+        <div id="loginError" class="badge badge-red hidden" style="width:100%;justify-content:center;padding:8px;margin-bottom:12px;white-space:normal;text-align:center;"></div>
+        <div id="loginSuccess" class="badge badge-green hidden" style="width:100%;justify-content:center;padding:8px;margin-bottom:12px;white-space:normal;text-align:center;"></div>
 
         <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">
           <i class="fa-solid fa-right-to-bracket"></i> Sign In
         </button>
+
+        <div style="display:flex;align-items:center;gap:10px;margin:16px 0 14px;color:var(--text-muted);font-size:0.8rem;">
+          <span style="flex:1;height:1px;background:var(--card-border);"></span>
+          <span>or continue with</span>
+          <span style="flex:1;height:1px;background:var(--card-border);"></span>
+        </div>
+
+        <div id="g_id_onload"
+             data-client_id="561154666946-uhqm08t30jldtc4hk9u3tm8kegjf25k1.apps.googleusercontent.com"
+             data-context="signin"
+             data-ux_mode="popup"
+             data-callback="handleGoogleLogin"
+             data-auto_prompt="false">
+        </div>
+        <div style="display:flex;justify-content:center;max-width:100%;overflow:hidden;">
+          <div class="g_id_signin"
+               data-type="standard"
+               data-shape="rectangular"
+               data-theme="outline"
+               data-text="signin_with"
+               data-size="large"
+               data-width="320"
+               data-logo_alignment="left">
+          </div>
+        </div>
       </form>
 
+      <!-- Quick Demo Fill -->
       <div id="quickDemoFill" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--card-border);">
         <div class="xs muted bold" style="margin-bottom:8px;">QUICK DEMO SIGN-IN:</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;" id="quickFillContainer">
@@ -1500,16 +1531,35 @@
     /* =====================================================================
        3. ROLE-BASED AUTHENTICATION (STRICT STUDENT VS ADMIN)
        ===================================================================== */
-    function switchLoginTab(role) {
-      loginRole = role;
-      document.getElementById('loginTabStudent').classList.toggle('active', role === 'student');
-      document.getElementById('loginTabAdmin').classList.toggle('active', role === 'admin');
-      document.getElementById('loginIdLabel').innerText = role === 'admin' ? 'Admin ID' : '10-Digit Student ID';
-      document.getElementById('loginIdInput').placeholder = role === 'admin' ? 'admin' : 'e.g., 2231279642 (starts with 223/231/242/253)';
-      document.getElementById('loginPassWrap').classList.toggle('hidden', role !== 'admin');
-      document.getElementById('loginError').classList.add('hidden');
+    function clearAuthBanners() {
+      ['loginError', 'loginSuccess'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
 
-      document.getElementById('quickFillContainer').innerHTML = role === 'admin'
+    function switchLoginTab(tab) {
+      clearAuthBanners();
+      const isAdmin = tab === 'admin';
+      loginRole = isAdmin ? 'admin' : 'student';
+
+      document.getElementById('loginTabStudent').classList.toggle('active', !isAdmin);
+      document.getElementById('loginTabAdmin').classList.toggle('active', isAdmin);
+
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('quickDemoFill').classList.remove('hidden');
+
+      document.getElementById('loginIdLabel').innerText = isAdmin ? 'Admin ID' : 'Student ID or Gmail';
+      document.getElementById('loginIdInput').placeholder = isAdmin
+        ? 'admin'
+        : 'e.g., 2231279642 or yourname@gmail.com';
+      document.getElementById('loginPassLabel').innerText = isAdmin ? 'Admin Password' : 'Password';
+      document.getElementById('loginPassInput').placeholder = isAdmin
+        ? 'Enter password (admin)'
+        : 'Enter your password';
+      document.getElementById('loginPassWrap').classList.remove('hidden');
+
+      document.getElementById('quickFillContainer').innerHTML = isAdmin
         ? `<button type="button" class="btn btn-outline btn-sm btn-pill" onclick="quickLogin('admin','admin','admin')">Admin (admin / admin)</button>`
         : `<button type="button" class="btn btn-outline btn-sm btn-pill" onclick="quickLogin('2231279642','','student')">Balram Jaiswal (2231279642)</button>
            <button type="button" class="btn btn-outline btn-sm btn-pill" onclick="quickLogin('2232512642','','student')">Poner Hossain Piyal (2232512642)</button>`;
@@ -1521,30 +1571,72 @@
       document.getElementById('loginPassInput').value = pass;
       handleLogin({ preventDefault: () => {} });
     }
+    
+    async function handleGoogleLogin(response) {
+      clearAuthBanners();
+      const err = document.getElementById('loginError');
+
+      try {
+        const r = await fetch(`${API_CFG.php}/auth.php`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'google',
+            id_token: response.credential,
+            role: loginRole
+          })
+        });
+
+        const raw = await r.text();
+        let data;
+        try {
+          data = JSON.parse(raw);
+        } catch {
+          err.innerText = `Server error (HTTP ${r.status}): ${raw.replace(/<[^>]*>/g, '').trim().slice(0, 160)}`;
+          err.classList.remove('hidden');
+          return;
+        }
+
+        if (r.ok && data.success && data.user) {
+          enterPortal(data.user);
+        } else {
+          err.innerText = data.error || 'Google sign-in failed.';
+          err.classList.remove('hidden');
+        }
+      } catch {
+        err.innerText = 'Cannot reach PHP backend for Google sign-in. Make sure XAMPP Apache & MySQL are running.';
+        err.classList.remove('hidden');
+      }
+    }
 
     async function handleLogin(e) {
       e.preventDefault();
-      const id = document.getElementById('loginIdInput').value.trim();
+      clearAuthBanners();
+      const id   = document.getElementById('loginIdInput').value.trim();
       const pass = document.getElementById('loginPassInput').value.trim();
-      const err = document.getElementById('loginError');
-      err.classList.add('hidden');
+      const err  = document.getElementById('loginError');
 
       // Try live PHP auth first
       if (phpOnline) {
         try {
           const r = await fetch(`${API_CFG.php}/auth.php`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_code: id, password: pass, role: loginRole })
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'login', user_code: id, password: pass, role: loginRole })
           });
           const data = await r.json();
           if (r.ok && data.success && data.user) {
             enterPortal(data.user);
             return;
           }
+          // Real backend error (wrong password / invalid ID) -> stop here instead of falling back
+          err.innerText = data.error || 'Invalid credentials.';
+          err.classList.remove('hidden');
+          return;
         } catch {}
       }
 
-      // Local validation
+      // Offline fallback validation (only runs if XAMPP PHP is offline)
       if (loginRole === 'admin') {
         if (id === 'admin' && pass === 'admin') {
           enterPortal({ id: 1, user_code: 'admin', name: 'System Administrator', role: 'admin' });
