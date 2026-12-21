@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ocean">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusPulse — Student Complaint & Service Portal</title>
+
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome 6 -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       1. 5 VIBRANT COLOR THEMES (DESIGN TOKENS)
+       ===================================================================== */
+    :root, [data-theme="ocean"] {
+      --bg-page: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 48%, #e0e7ff 100%);
+      --nav-bg: linear-gradient(135deg, #0369a1 0%, #2563eb 55%, #06b6d4 100%);
+      --card-bg: rgba(255, 255, 255, 0.90);
+      --card-solid: #ffffff;
+      --card-border: rgba(148, 163, 184, 0.28);
+      --surface: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.11);
+      --input-bg: #ffffff;
+      --input-border: #cbd5e1;
+      --shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.10);
+    }
+    [data-theme="sunset"] {
+      --bg-page: linear-gradient(135deg, #fff1f2 0%, #ffedd5 55%, #fef3c7 100%);
+      --nav-bg: linear-gradient(135deg, #be123c 0%, #f43f5e 50%, #f97316 100%);
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-solid: #ffffff;
+      --card-border: rgba(251, 113, 133, 0.28);
+      --surface: #fff1f2;
+      --text-main: #4c0519;
+      --text-muted: #9f1239;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --accent-soft: rgba(225, 29, 72, 0.11);
+      --input-bg: #ffffff;
+      --input-border: #fda4af;
+      --shadow: 0 10px 28px -8px rgba(225, 29, 72, 0.14);
+    }
+    [data-theme="aurora"] {
+      --bg-page: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 50%, #fae8ff 100%);
+      --nav-bg: linear-gradient(135deg, #4c1d95 0%, #7c3aed 50%, #c026d3 100%);
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-solid: #ffffff;
+      --card-border: rgba(167, 139, 250, 0.32);
+      --surface: #f5f3ff;
+      --text-main: #2e1065;
+      --text-muted: #6d28d9;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --accent-soft: rgba(124, 58, 237, 0.11);
+      --input-bg: #ffffff;
+      --input-border: #c4b5fd;
+      --shadow: 0 10px 28px -8px rgba(124, 58, 237, 0.15);
+    }
+    [data-theme="emerald"] {
+      --bg-page: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 50%, #ccfbf1 100%);
+      --nav-bg: linear-gradient(135deg, #065f46 0%, #059669 55%, #14b8a6 100%);
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-solid: #ffffff;
+      --card-border: rgba(52, 211, 153, 0.32);
+      --surface: #ecfdf5;
+      --text-main: #064e3b;
+      --text-muted: #047857;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: rgba(5, 150, 105, 0.11);
+      --input-bg: #ffffff;
+      --input-border: #6ee7b7;
+      --shadow: 0 10px 28px -8px rgba(5, 150, 105, 0.14);
+    }
+    [data-theme="midnight"] {
+      --bg-page: linear-gradient(135deg, #090d16 0%, #111827 50%, #1e1b4b 100%);
+      --nav-bg: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 50%, #0891b2 100%);
+      --card-bg: rgba(17, 24, 39, 0.92);
+      --card-solid: #111827;
+      --card-border: rgba(99, 102, 241, 0.30);
+      --surface: #1f2937;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --input-bg: #1f2937;
+      --input-border: #374151;
+      --shadow: 0 14px 34px -8px rgba(0, 0, 0, 0.55);
+    }
+
+    /* =====================================================================
+       2. RESET & BASE UTILITIES
+       ===================================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-page);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      transition: background 0.3s ease, color 0.25s ease;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    .hidden { display: none !important; }
+    .muted { color: var(--text-muted); }
+    .small { font-size: 0.84rem; }
+    .xs { font-size: 0.74rem; }
+    .bold { font-weight: 700; }
+
+    .glass {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-outline { background: transparent; border-color: var(--card-border); color: var(--text-main); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-success { background: #10b981; color: #fff; }
+    .btn-success:hover { background: #059669; }
+    .btn-warning { background: #f59e0b; color: #111827; }
+    .btn-sm { padding: 6px 12px; font-size: 0.78rem; border-radius: 10px; }
+    .btn-pill { border-radius: 999px; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .textarea { resize: vertical; min-height: 76px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-red { background: rgba(239, 68, 68, 0.16); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .badge-amber { background: rgba(245, 158, 11, 0.16); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-blue { background: rgba(37, 99, 235, 0.14); color: #1d4ed8; border: 1px solid rgba(37, 99, 235, 0.3); }
+    .badge-green { background: rgba(16, 185, 129, 0.16); color: #047857; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-purple { background: rgba(139, 92, 246, 0.16); color: #6d28d9; border: 1px solid rgba(139, 92, 246, 0.35); }
+    .badge-dark { background: #0f172a; color: #f8fafc; }
+    [data-theme="midnight"] .badge-red { color: #fca5a5; }
+    [data-theme="midnight"] .badge-amber { color: #fcd34d; }
+    [data-theme="midnight"] .badge-blue { color: #93c5fd; }
+    [data-theme="midnight"] .badge-green { color: #6ee7b7; }
+    [data-theme="midnight"] .badge-purple { color: #d8b4fe; }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       3. LOGIN SCREEN
+       ===================================================================== */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 460px;
+      padding: 32px;
+    }
+    .login-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 14px;
+      margin: 18px 0;
+    }
+    .login-tab {
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .login-tab.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px var(--accent-soft);
+    }
+
+    /* =====================================================================
+       4. TOP NAVBAR & 3-COLUMN APP SHELL
+       ===================================================================== */
+    .navbar {
+      background: var(--nav-bg);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 10px 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+    .nav-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; }
+    .nav-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      color: #fde047;
+    }
+    .nav-search {
+      flex: 1;
+      min-width: 200px;
+      max-width: 360px;
+      position: relative;
+    }
+    .nav-search input {
+      width: 100%;
+      padding: 8px 14px 8px 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .nav-search input::placeholder { color: rgba(255, 255, 255, 0.78); }
+    .nav-search i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: rgba(255, 255, 255, 0.85); font-size: 0.85rem; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(0, 0, 0, 0.25);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .conn-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .conn-dot.live { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35); }
+    .conn-dot.demo { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35); }
+
+    .theme-select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(0, 0, 0, 0.25);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .theme-select option { color: #0f172a; background: #fff; }
+
+    /* 3-Column Feed-First Grid */
+    .app-grid {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr) 300px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1180px) {
+      .app-grid { grid-template-columns: 230px minmax(0, 1fr); }
+      .right-rail { display: none; }
+    }
+    @media (max-width: 860px) {
+      .app-grid { grid-template-columns: 1fr; padding: 14px; }
+      .left-rail { position: static !important; }
+    }
+    .sticky-rail {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .nav-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .nav-item-btn:hover { background: var(--accent-soft); color: var(--accent); }
+    .nav-item-btn.active { background: var(--accent); color: #fff; }
+    .nav-item-btn.active .count-pill { background: rgba(255, 255, 255, 0.24); color: #fff; }
+    .count-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       5. COMPOSER, FEED CARDS, REACTIONS & TIMELINE
+       ===================================================================== */
+    .composer-card { padding: 20px; margin-bottom: 16px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 10px; }
+    @media (max-width: 640px) { .form-grid-3 { grid-template-columns: 1fr; } }
+
+    .toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+    .toggle-switch input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+
+    .dropzone {
+      border: 2px dashed var(--input-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: var(--surface);
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      transition: all 0.18s;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    .voice-recording {
+      animation: pulseRed 1.2s infinite;
+      background: #ef4444 !important;
+      color: #fff !important;
+      border-color: #ef4444 !important;
+    }
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    }
+
+    .feed-card { padding: 20px; margin-bottom: 16px; }
+    .post-media {
+      margin: 12px 0;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      cursor: zoom-in;
+      background: var(--surface);
+    }
+    .post-media img, .post-media svg { width: 100%; max-height: 340px; object-fit: cover; display: block; }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+      margin-top: 12px;
+      border-top: 1px solid var(--card-border);
+    }
+    .action-btn {
+      flex: 1;
+      min-width: 82px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .action-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .action-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .action-btn.seen-on { background: rgba(16, 185, 129, 0.16); border-color: #10b981; color: #059669; }
+
+    .reactions-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .react-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .react-pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .react-pill.reacted { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .admin-bar {
+      background: var(--accent-soft);
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 12px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .comment-box {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .comment-box.admin-reply {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+    }
+
+    .timeline {
+      border-left: 2px solid var(--accent);
+      margin-left: 8px;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .timeline-step { position: relative; }
+    .timeline-step::before {
+      content: '';
+      position: absolute;
+      left: -22px;
+      top: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--card-solid);
+    }
+
+    /* =====================================================================
+       6. ADMIN KANBAN BOARD & ANALYTICS VIEW
+       ===================================================================== */
+    .kanban-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 900px) { .kanban-grid { grid-template-columns: 1fr; } }
+    .kanban-col {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 12px;
+      min-height: 420px;
+    }
+    .kanban-card {
+      background: var(--card-solid);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: grab;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+    .kanban-card:active { cursor: grabbing; }
+    .kanban-col.drag-over { border: 2px dashed var(--accent); background: var(--accent-soft); }
+
+    /* =====================================================================
+       7. INTERACTIVE 5-BUILDING CAMPUS MAP
+       ===================================================================== */
+    .bldg-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .bldg-tab {
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .bldg-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .map-layout { display: grid; grid-template-columns: 200px 1fr; gap: 16px; }
+    @media (max-width: 760px) { .map-layout { grid-template-columns: 1fr; } }
+
+    .floor-list { display: flex; flex-direction: column; gap: 5px; max-height: 440px; overflow-y: auto; }
+    .floor-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--card-solid);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .floor-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .floor-btn.basement { border-left: 4px solid #f59e0b; }
+    .floor-btn.lounge { border-left: 4px solid #ec4899; }
+    .floor-btn.academic { border-left: 4px solid #3b82f6; }
+    .floor-btn.lab { border-left: 4px solid #8b5cf6; }
+
+    .room-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 10px;
+    }
+    .room-tile {
+      position: relative;
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--card-border);
+      background: var(--card-solid);
+      color: var(--text-main);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .room-tile:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .room-tile.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .room-tile.has-alert { border-color: #ef4444; background: rgba(239, 68, 68, 0.08); }
+    .room-tile.has-complaint { border-color: #f59e0b; }
+
+    .status-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot-green { background: #10b981; }
+    .dot-amber { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28); animation: pulseDot 1.8s infinite; }
+    .dot-red { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35); animation: pulseDot 1.3s infinite; }
+    @keyframes pulseDot { 0%,100% { transform: scale(1); } 50% { transform: scale(1.32); opacity: 0.7; } }
+
+    /* =====================================================================
+       8. MODALS, CHATBOT & TOASTS
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card-solid);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+    .modal-box.modal-xl { max-width: 1060px; }
+
+    .chatbot-fab {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--nav-bg);
+      color: #fff;
+      border: none;
+      font-size: 1.35rem;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+      z-index: 900;
+    }
+    .chatbot-panel {
+      position: fixed;
+      bottom: 90px;
+      right: 22px;
+      width: 360px;
+      max-width: calc(100vw - 32px);
+      height: 460px;
+      background: var(--card-solid);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 900;
+    }
+    .chatbot-panel.open { display: flex; }
+    .chat-body {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-msg {
+      padding: 9px 13px;
+      border-radius: 14px;
+      font-size: 0.84rem;
+      max-width: 86%;
+    }
+    .chat-msg.bot { background: var(--card-solid); border: 1px solid var(--card-border); align-self: flex-start; }
+    .chat-msg.user { background: var(--accent); color: #fff; align-self: flex-end; }
+
+    .toast-stack {
+      position: fixed;
+      top: 76px;
+      right: 20px;
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast-item {
+      padding: 11px 16px;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notifications -->
+  <div id="toastStack" class="toast-stack"></div>
+
+  <!-- ===================================================================
+       1. LOGIN SCREEN (STUDENT & ADMIN TABS)
+       =================================================================== -->
+  <section id="loginScreen">
+    <div class="glass login-card">
+      <div style="text-align:center;">
+        <div style="width:56px;height:56px;border-radius:16px;background:var(--nav-bg);color:#fde047;display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:10px;">
+          <i class="fa-solid fa-wave-square"></i>
+        </div>
+        <h2 style="font-size:1.5rem;font-weight:800;">CampusPulse</h2>
+        <p class="small muted">Student Complaint &amp; Service Portal</p>
+      </div>
+
+      <div class="login-tabs">
+        <button type="button" class="login-tab active" id="loginTabStudent" onclick="switchLoginTab('student')">
+          <i class="fa-solid fa-user-graduate"></i> Student
+        </button>
+        <button type="button" class="login-tab" id="loginTabAdmin" onclick="switchLoginTab('admin')">
+          <i class="fa-solid fa-user-shield"></i> Admin
+        </button>
+      </div>
+
+      <form onsubmit="handleLogin(event)">
+        <div style="margin-bottom:12px;">
+          <label class="small bold" id="loginIdLabel" style="display:block;margin-bottom:5px;">10-Digit Student ID</label>
+          <input type="text" id="loginIdInput" class="input" placeholder="e.g., 2231279642 (starts with 223/231/242/253)" required>
+        </div>
+
+        <div id="loginPassWrap" class="hidden" style="margin-bottom:12px;">
+          <label class="small bold" style="display:block;margin-bottom:5px;">Admin Password</label>
+          <input type="password" id="loginPassInput" class="input" placeholder="Enter password (admin)">
+        </div>
+
+        <div id="loginError" class="badge badge-red hidden" style="width:100%;justify-content:center;padding:8px;margin-bottom:12px;"></div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </button>
+      </form>
+
+      <div id="quickDemoFill" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--card-border);">
+        <div class="xs muted bold" style="margin-bottom:8px;">QUICK DEMO SIGN-IN:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;" id="quickFillContainer">
+          <button type="button" class="btn btn-outline btn-sm btn-pill" onclick="quickLogin('2231279642','','student')">Balram Jaiswal (2231279642)</button>
+          <button type="button" class="btn btn-outline btn-sm btn-pill" onclick="quickLogin('2232512642','','student')">Poner Hossain Piyal (2232512642)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       2. MAIN APPLICATION SHELL
+       =================================================================== -->
+  <div id="appShell" class="hidden">
+    <!-- Top Navbar -->
+    <nav class="navbar">
+      <div class="nav-inner">
+        <div class="nav-brand">
+          <div class="nav-logo"><i class="fa-solid fa-wave-square"></i></div>
+          <div>
+            <div style="font-weight:800;font-size:1.05rem;line-height:1.1;">CampusPulse</div>
+            <div style="font-size:0.7rem;opacity:0.82;">SAC • NAC • Plaza • Library • Admin</div>
+          </div>
+        </div>
+
+        <div class="nav-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="globalSearch" placeholder="Search #CMP-1042, SAC302, NAC607, Plaza..." oninput="searchQuery=this.value.trim().toLowerCase(); renderFeed();">
+        </div>
+
+        <div class="nav-actions">
+          <button class="conn-pill" onclick="openModal('backendModal')" title="Backend & Flask AI Settings">
+            <span id="connDot" class="conn-dot demo"></span>
+            <span id="connText">Local Demo Mode</span>
+          </button>
+
+          <button class="btn btn-sm btn-pill" style="background:#fff;color:#0f172a;" onclick="openMapModal()">
+            <i class="fa-solid fa-map-location-dot" style="color:#2563eb;"></i> Campus Map
+            <span id="navAlertCount" class="badge badge-red">0</span>
+          </button>
+
+          <select id="themeSelect" class="theme-select" onchange="applyTheme(this.value)">
+            <option value="ocean">Ocean Breeze</option>
+            <option value="sunset">Sunset Coral</option>
+            <option value="aurora">Aurora Violet</option>
+            <option value="emerald">Emerald Mint</option>
+            <option value="midnight">Midnight Neon Dark</option>
+          </select>
+
+          <button class="btn btn-sm btn-warning btn-pill" onclick="logoutUser()">
+            <i class="fa-solid fa-right-from-bracket"></i> <span id="navUserLabel">Logout</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- 3-Column Layout -->
+    <main class="app-grid">
+      <!-- LEFT SIDEBAR -->
+      <aside class="left-rail sticky-rail">
+        <!-- Profile -->
+        <div class="glass" style="padding:16px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div class="avatar" id="sideAvatar">BJ</div>
+            <div style="min-width:0;">
+              <div class="bold small" id="sideName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Balram Jaiswal</div>
+              <div class="xs muted" id="sideMeta">2231279642 • Student</div>
+            </div>
+          </div>
+          <div id="roleNoticeBadge" class="badge badge-blue" style="width:100%;justify-content:center;">Student Portal Active</div>
+        </div>
+
+        <!-- Workspace Views -->
+        <div class="glass" style="padding:14px;">
+          <div class="xs bold muted" style="margin-bottom:8px;padding:0 6px;letter-spacing:0.5px;">WORKSPACE VIEWS</div>
+          <button class="nav-item-btn active" data-tab="feed" onclick="switchWorkspace('feed')">
+            <span><i class="fa-solid fa-newspaper" style="width:20px;"></i> Campus Feed</span>
+            <span class="count-pill" id="cntFeed">0</span>
+          </button>
+          <button class="nav-item-btn" data-tab="map" onclick="switchWorkspace('map')">
+            <span><i class="fa-solid fa-map" style="width:20px;"></i> Interactive Map</span>
+            <span class="count-pill" id="cntAlerts">0</span>
+          </button>
+          <button class="nav-item-btn admin-only hidden" data-tab="kanban" onclick="switchWorkspace('kanban')">
+            <span><i class="fa-solid fa-table-columns" style="width:20px;"></i> Kanban Triage</span>
+            <span class="count-pill" id="cntOpen">0</span>
+          </button>
+          <button class="nav-item-btn admin-only hidden" data-tab="analytics" onclick="switchWorkspace('analytics')">
+            <span><i class="fa-solid fa-chart-pie" style="width:20px;"></i> SLA &amp; Analytics</span>
+            <span class="count-pill" id="cntSla">0</span>
+          </button>
+        </div>
+
+        <!-- Track Complaint ID -->
+        <div class="glass" style="padding:14px;">
+          <div class="xs bold muted" style="margin-bottom:8px;"><i class="fa-solid fa-magnifying-glass-location"></i> TRACK COMPLAINT ID</div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="trackIdInput" class="input" style="padding:7px 10px;font-size:0.8rem;" placeholder="#CMP-1042">
+            <button class="btn btn-primary btn-sm" onclick="trackComplaintById()">Go</button>
+          </div>
+        </div>
+
+        <!-- Building Health -->
+        <div class="glass" style="padding:14px;">
+          <div class="xs bold muted" style="margin-bottom:8px;"><i class="fa-solid fa-building-shield"></i> CAMPUS HEALTH</div>
+          <div id="buildingHealthList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </aside>
+
+      <!-- CENTER CONTENT AREA -->
+      <section id="centerColumn">
+        <!-- Active Campus Alerts Banner -->
+        <div id="activeAlertsBanner" class="glass hidden" style="padding:12px 16px;margin-bottom:14px;border-left:5px solid #ef4444;background:rgba(239,68,68,0.10);">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <div class="small bold" style="color:#dc2626;">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <span id="activeAlertsText">Active Campus Alert</span>
+            </div>
+            <button class="btn btn-danger btn-sm btn-pill" onclick="switchWorkspace('map')">Inspect on Map</button>
+          </div>
+        </div>
+
+        <!-- SLA Breach Banner -->
+        <div id="slaBanner" class="glass hidden" style="padding:10px 16px;margin-bottom:14px;border-left:5px solid #f59e0b;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <div class="small bold"><i class="fa-solid fa-clock text-warning"></i> <span id="slaBannerText">SLA Overdue Tickets</span></div>
+            <button class="btn btn-warning btn-sm btn-pill" onclick="chipFilter='sla'; switchWorkspace('feed'); renderFeed();">Filter Overdue</button>
+          </div>
+        </div>
+
+        <!-- ===================== TAB 1: FEED VIEW ===================== -->
+        <div id="viewFeed">
+          <!-- STUDENT-ONLY COMPLAINT COMPOSER (STRICTLY HIDDEN FOR ADMIN) -->
+          <div id="studentComposer" class="glass composer-card">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="avatar" id="compAvatar">BJ</div>
+                <div>
+                  <div class="bold">Report a Campus Complaint</div>
+                  <div class="xs muted">Tag SAC/NAC/Library/Plaza, upload photo, or dictate by voice</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" id="voiceBtn" class="btn btn-outline btn-sm btn-pill" onclick="toggleVoiceDictation()">
+                  <i class="fa-solid fa-microphone"></i> Voice
+                </button>
+                <button type="button" class="btn btn-outline btn-sm btn-pill" onclick="runAIAssist()">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i> AI Assist
+                </button>
+                <button type="button" class="btn btn-outline btn-sm btn-pill" onclick="runAIImprove()">
+                  <i class="fa-solid fa-pen-nib"></i> AI Rewrite
+                </button>
+              </div>
+            </div>
+
+            <form id="complaintForm" onsubmit="submitComplaint(event)">
+              <input type="text" id="compTitle" class="input" style="margin-bottom:8px;font-weight:600;" placeholder="Headline (e.g., Wi-Fi down in SAC302)" required>
+              <textarea id="compDesc" class="textarea" style="margin-bottom:8px;" placeholder="Describe the issue clearly..." required></textarea>
+
+              <div id="aiAssistBox" class="hidden" style="padding:9px 12px;border-radius:10px;background:var(--accent-soft);font-size:0.8rem;margin-bottom:10px;"></div>
+
+              <div class="form-grid-3" style="margin-bottom:10px;">
+                <select id="compCategory" class="select">
+                  <option value="Wi-Fi">Wi-Fi &amp; Network</option>
+                  <option value="Academics">Academics &amp; Classroom</option>
+                  <option value="Library">Library &amp; Labs</option>
+                  <option value="Facilities">Facilities &amp; Lounges</option>
+                  <option value="Parking">Parking &amp; Transport</option>
+                  <option value="Security">Safety &amp; Security</option>
+                </select>
+                <select id="compPriority" class="select">
+                  <option value="Critical">Critical</option>
+                  <option value="High">High</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+                <div style="display:flex;gap:6px;">
+                  <input type="text" id="compLocation" class="input" placeholder="e.g., SAC302, NAC607" required>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openMapModal()"><i class="fa-solid fa-map-pin"></i></button>
+                </div>
+              </div>
+
+              <!-- Photo Upload + Public/Private Toggle + Submit -->
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+                <div style="flex:1;min-width:200px;">
+                  <div id="dropzone" class="dropzone" onclick="document.getElementById('photoInput').click()">
+                    <i class="fa-regular fa-image"></i> Drag &amp; drop or click to attach photo
+                    <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="handlePhotoSelect(this.files[0])">
+                  </div>
+                  <div id="photoPreviewWrap" class="hidden" style="position:relative;display:inline-block;margin-top:8px;">
+                    <img id="photoPreviewImg" src="" alt="Preview" style="max-height:140px;border-radius:10px;border:1px solid var(--card-border);">
+                    <button type="button" onclick="clearPhoto()" style="position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:none;background:#0f172a;color:#fff;cursor:pointer;">&times;</button>
+                  </div>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+                  <label class="toggle-switch" title="Turn OFF to submit privately to Admin only">
+                    <input type="checkbox" id="compPublicToggle" checked>
+                    <span>Post publicly to Campus Feed</span>
+                  </label>
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-paper-plane"></i> Submit
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Sort & Filter Bar -->
+          <div class="glass" style="padding:12px 16px;margin-bottom:14px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;" id="sortBar">
+                <button class="btn btn-sm btn-primary" data-sort="priority" onclick="setSort('priority')"><i class="fa-solid fa-bolt"></i> Priority</button>
+                <button class="btn btn-sm btn-outline" data-sort="votes" onclick="setSort('votes')"><i class="fa-solid fa-fire"></i> Top Voted</button>
+                <button class="btn btn-sm btn-outline" data-sort="latest" onclick="setSort('latest')"><i class="fa-regular fa-clock"></i> Latest</button>
+                <button class="btn btn-sm btn-outline" data-sort="resolved" onclick="setSort('resolved')"><i class="fa-solid fa-check"></i> Resolved</button>
+              </div>
+              <span class="xs bold muted" id="feedCounter">0 posts</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;" id="chipBar">
+              <button class="btn btn-sm btn-pill btn-primary" data-chip="all" onclick="setChip('all')">All</button>
+              <button class="btn btn-sm btn-pill btn-outline" data-chip="SAC" onclick="setChip('SAC')">SAC</button>
+              <button class="btn btn-sm btn-pill btn-outline" data-chip="NAC" onclick="setChip('NAC')">NAC</button>
+              <button class="btn btn-sm btn-pill btn-outline" data-chip="LIB" onclick="setChip('LIB')">Library</button>
+              <button class="btn btn-sm btn-pill btn-outline" data-chip="PLAZA" onclick="setChip('PLAZA')">Plaza / Clubs</button>
+              <button class="btn btn-sm btn-pill btn-outline" data-chip="ADM" onclick="setChip('ADM')">Admin Bldg</button>
+              <button class="btn btn-sm btn-pill btn-outline admin-only hidden" data-chip="private" onclick="setChip('private')">Private Reports</button>
+              <span id="roomFilterTag" class="hidden"></span>
+            </div>
+          </div>
+
+          <!-- Feed Posts Container -->
+          <div id="feedList"></div>
+        </div>
+
+        <!-- ===================== TAB 2: INTERACTIVE CAMPUS MAP ===================== -->
+        <div id="viewMap" class="hidden">
+          <div class="glass" style="padding:20px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+              <div>
+                <h3 style="font-size:1.15rem;font-weight:800;"><i class="fa-solid fa-map-location-dot" style="color:var(--accent);"></i> Interactive Campus Map</h3>
+                <p class="xs muted">SAC &amp; NAC (F2–F9 Classrooms, F1 Lounges, B1–B3 Parking) • Plaza &amp; 20 Club Rooms • Library (F2–F4 Study, F5–F7 Labs) • Admin Building</p>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="mapSearchInput" class="input" style="width:190px;padding:7px 10px;font-size:0.8rem;" placeholder="SAC302, CLUB-04, LIB-LAB-602" onkeypress="if(event.key==='Enter') searchMapRoom()">
+                <button class="btn btn-primary btn-sm" onclick="searchMapRoom()">Find</button>
+              </div>
+            </div>
+
+            <!-- Building Tabs -->
+            <div class="bldg-tabs" id="mapBldgTabs">
+              <button class="bldg-tab active" data-bldg="SAC" onclick="selectMapBuilding('SAC')">SAC Building</button>
+              <button class="bldg-tab" data-bldg="NAC" onclick="selectMapBuilding('NAC')">NAC Building</button>
+              <button class="bldg-tab" data-bldg="PLAZA" onclick="selectMapBuilding('PLAZA')">Plaza &amp; 20 Clubs</button>
+              <button class="bldg-tab" data-bldg="LIB" onclick="selectMapBuilding('LIB')">Library Building</button>
+              <button class="bldg-tab" data-bldg="ADM" onclick="selectMapBuilding('ADM')">Admin Building</button>
+            </div>
+
+            <!-- Legend -->
+            <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px;" class="xs bold">
+              <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#10b981;margin-right:5px;"></span>Normal</span>
+              <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#f59e0b;margin-right:5px;"></span>Active Complaint</span>
+              <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ef4444;margin-right:5px;"></span>Campus Alert / Accident</span>
+            </div>
+
+            <!-- Floor List + Room Grid -->
+            <div class="map-layout">
+              <div class="floor-list" id="mapFloorList"></div>
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <div class="bold small" id="mapFloorHeader">SAC — Floor 3 (Academic Classrooms)</div>
+                  <span class="badge badge-blue" id="mapZoneBadge">Academic</span>
+                </div>
+                <div class="room-grid" id="mapRoomGrid"></div>
+              </div>
+            </div>
+
+            <!-- Room Inspector -->
+            <div id="roomInspector" style="margin-top:16px;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--card-border);">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+                <div>
+                  <span class="badge badge-dark" id="inspRoomCode">SAC302</span>
+                  <span class="bold small" id="inspRoomMeta" style="margin-left:6px;">SAC • Floor 3 • Academic Classroom</span>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;" id="inspActionBtns"></div>
+              </div>
+              <div id="inspDetails"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================== TAB 3: ADMIN KANBAN BOARD ===================== -->
+        <div id="viewKanban" class="hidden">
+          <div class="glass" style="padding:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <div>
+                <h3 style="font-size:1.1rem;font-weight:800;"><i class="fa-solid fa-table-columns" style="color:var(--accent);"></i> Admin Kanban Triage Board</h3>
+                <p class="xs muted">Drag and drop complaint cards across columns to update status &amp; log audit history</p>
+              </div>
+            </div>
+            <div class="kanban-grid">
+              <div class="kanban-col" data-status="Pending" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropCard(event, 'Pending')">
+                <div class="bold small" style="margin-bottom:10px;display:flex;justify-content:space-between;">
+                  <span><i class="fa-solid fa-hourglass-start" style="color:#f59e0b;"></i> Pending</span>
+                  <span class="badge badge-amber" id="kCntPending">0</span>
+                </div>
+                <div id="kanbanPending"></div>
+              </div>
+              <div class="kanban-col" data-status="In Progress" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropCard(event, 'In Progress')">
+                <div class="bold small" style="margin-bottom:10px;display:flex;justify-content:space-between;">
+                  <span><i class="fa-solid fa-screwdriver-wrench" style="color:#2563eb;"></i> In Progress</span>
+                  <span class="badge badge-blue" id="kCntProgress">0</span>
+                </div>
+                <div id="kanbanProgress"></div>
+              </div>
+              <div class="kanban-col" data-status="Resolved" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropCard(event, 'Resolved')">
+                <div class="bold small" style="margin-bottom:10px;display:flex;justify-content:space-between;">
+                  <span><i class="fa-solid fa-circle-check" style="color:#10b981;"></i> Resolved / Normal</span>
+                  <span class="badge badge-green" id="kCntResolved">0</span>
+                </div>
+                <div id="kanbanResolved"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================== TAB 4: ADMIN SLA & ANALYTICS ===================== -->
+        <div id="viewAnalytics" class="hidden">
+          <div class="glass" style="padding:20px;margin-bottom:16px;">
+            <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:14px;"><i class="fa-solid fa-chart-pie" style="color:var(--accent);"></i> SLA &amp; Resolution Analytics</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;">
+              <div style="background:var(--surface);padding:14px;border-radius:14px;">
+                <div class="small bold" style="margin-bottom:8px;">Complaints by Category</div>
+                <canvas id="adminCatChart" height="220"></canvas>
+              </div>
+              <div style="background:var(--surface);padding:14px;border-radius:14px;">
+                <div class="small bold" style="margin-bottom:8px;">Issues by Building</div>
+                <canvas id="adminBldgChart" height="220"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT SIDEBAR -->
+      <aside class="right-rail sticky-rail">
+        <!-- Quick Stats -->
+        <div class="glass" style="padding:16px;">
+          <div class="xs bold muted" style="margin-bottom:10px;"><i class="fa-solid fa-gauge-high"></i> LIVE PORTAL STATS</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">
+            <div style="background:var(--surface);padding:10px;border-radius:12px;">
+              <div style="font-size:1.35rem;font-weight:800;color:var(--accent);" id="statTotal">0</div>
+              <div class="xs muted">Total Reports</div>
+            </div>
+            <div style="background:var(--surface);padding:10px;border-radius:12px;">
+              <div style="font-size:1.35rem;font-weight:800;color:#10b981;" id="statResolved">0</div>
+              <div class="xs muted">Resolved</div>
+            </div>
+            <div style="background:var(--surface);padding:10px;border-radius:12px;">
+              <div style="font-size:1.35rem;font-weight:800;color:#ef4444;" id="statAlerts">0</div>
+              <div class="xs muted">Map Alerts</div>
+            </div>
+            <div style="background:var(--surface);padding:10px;border-radius:12px;">
+              <div style="font-size:1.35rem;font-weight:800;color:#f59e0b;" id="statSla">0</div>
+              <div class="xs muted">SLA Overdue</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Mini Chart -->
+        <div class="glass" style="padding:16px;">
+          <div class="xs bold muted" style="margin-bottom:10px;"><i class="fa-solid fa-chart-donut"></i> CATEGORY SPLIT</div>
+          <canvas id="sideCatChart" height="190"></canvas>
+        </div>
+
+        <!-- Top Voted Issues -->
+        <div class="glass" style="padding:16px;">
+          <div class="xs bold muted" style="margin-bottom:10px;"><i class="fa-solid fa-trophy" style="color:#f59e0b;"></i> TOP VOTED ISSUES</div>
+          <div id="topVotedList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ===================================================================
+       3. MODALS (ALERT CREATION, BACKEND SETTINGS, TIMELINE, LIGHTBOX)
+       =================================================================== -->
+  <!-- Mark Campus Alert Modal (Student Only) -->
+  <div id="alertModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:1.1rem;font-weight:800;color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Mark Campus Alert / Accident</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('alertModal')">&times;</button>
+      </div>
+      <form onsubmit="submitMapAlert(event)">
+        <div style="margin-bottom:10px;">
+          <label class="xs bold" style="display:block;margin-bottom:4px;">Location Code</label>
+          <input type="text" id="alertLocInput" class="input" readonly>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="xs bold" style="display:block;margin-bottom:4px;">Alert Type</label>
+          <select id="alertTypeInput" class="select">
+            <option value="Accident">Accident / Injury</option>
+            <option value="Medical">Medical Emergency</option>
+            <option value="Electrical Hazard">Electrical Hazard</option>
+            <option value="Water/Flood">Water Leak / Flood</option>
+            <option value="Fire/Smoke">Fire / Smoke</option>
+            <option value="Elevator Stuck">Elevator Stuck</option>
+            <option value="Security">Security Incident</option>
+          </select>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="xs bold" style="display:block;margin-bottom:4px;">Short Description</label>
+          <textarea id="alertDescInput" class="textarea" placeholder="Describe what happened so students &amp; admin can respond..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-danger" style="width:100%;">
+          <i class="fa-solid fa-bell"></i> Broadcast Campus Alert
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Backend Settings Modal -->
+  <div id="backendModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:1.1rem;font-weight:800;"><i class="fa-solid fa-server" style="color:var(--accent);"></i> Backend &amp; Flask AI Settings</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('backendModal')">&times;</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;text-align:center;">
+        <div style="background:var(--surface);padding:10px;border-radius:12px;">
+          <div class="xs bold">PHP REST API</div>
+          <span id="phpBadge" class="badge badge-amber" style="margin-top:4px;">Offline (Demo)</span>
+        </div>
+        <div style="background:var(--surface);padding:10px;border-radius:12px;">
+          <div class="xs bold">Python Flask AI</div>
+          <span id="flaskBadge" class="badge badge-amber" style="margin-top:4px;">Offline (Demo)</span>
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="xs bold" style="display:block;margin-bottom:4px;">PHP API Base URL</label>
+        <input type="text" id="cfgPhpUrl" class="input">
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="xs bold" style="display:block;margin-bottom:4px;">Flask AI Base URL</label>
+        <input type="text" id="cfgFlaskUrl" class="input">
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="saveAndTestBackend()"><i class="fa-solid fa-plug"></i> Save &amp; Test</button>
+        <button class="btn btn-outline" onclick="resetDemoData()"><i class="fa-solid fa-rotate-left"></i> Reset Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Track / Audit Timeline Modal -->
+  <div id="timelineModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="font-size:1.05rem;font-weight:800;" id="timelineTitle">Complaint Audit History</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('timelineModal')">&times;</button>
+      </div>
+      <div id="timelineBody"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightboxModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('lightboxModal')">
+    <div class="modal-box modal-xl" style="padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="bold" id="lightboxTitle">Photo Preview</div>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('lightboxModal')">&times;</button>
+      </div>
+      <div id="lightboxBody" style="text-align:center;background:#0f172a;border-radius:12px;padding:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Floating AI Chatbot -->
+  <button id="chatFab" class="chatbot-fab hidden" onclick="document.getElementById('chatPanel').classList.toggle('open')" title="CampusPulse AI Chatbot">
+    <i class="fa-solid fa-robot"></i>
+  </button>
+  <div id="chatPanel" class="chatbot-panel">
+    <div style="background:var(--nav-bg);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div class="bold small"><i class="fa-solid fa-sparkles" style="color:#fde047;"></i> CampusPulse AI</div>
+        <div style="font-size:0.7rem;opacity:0.82;">Live Ticket Lookup &amp; Campus FAQs</div>
+      </div>
+      <button style="background:transparent;border:none;color:#fff;font-size:1.2rem;cursor:pointer;" onclick="document.getElementById('chatPanel').classList.remove('open')">&times;</button>
+    </div>
+    <div id="chatMessages" class="chat-body">
+      <div class="chat-msg bot">Hello! Ask me about any ticket ID (e.g., <b>#CMP-1042</b>) or campus info (<b>SAC</b>, <b>NAC</b>, <b>Library</b>, <b>Plaza</b>, <b>Parking</b>, <b>Clubs</b>).</div>
+    </div>
+    <div style="padding:10px;border-top:1px solid var(--card-border);display:flex;gap:6px;">
+      <input type="text" id="chatInput" class="input" style="padding:8px 12px;border-radius:999px;" placeholder="Ask #CMP-1042 or campus FAQ..." onkeypress="if(event.key==='Enter') sendChat()">
+      <button class="btn btn-primary btn-sm btn-pill" onclick="sendChat()"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. CONFIGURATION, STATE & DEMO DATA
+       ===================================================================== */
+    const API_CFG = {
+      php: localStorage.getItem('cp_php_url') || 'http://localhost/campuspulse/api',
+      flask: localStorage.getItem('cp_flask_url') || 'http://127.0.0.1:5000/api/ai'
+    };
+    const LS_POSTS = 'cp_final_posts_v1';
+    const LS_ALERTS = 'cp_final_alerts_v1';
+    const LS_THEME = 'cp_final_theme_v1';
+
+    let phpOnline = false;
+    let flaskOnline = false;
+    let currentUser = null;
+    let loginRole = 'student';
+    let activeWorkspace = 'feed';
+    let sortMode = 'priority';
+    let chipFilter = 'all';
+    let roomFilter = null;
+    let searchQuery = '';
+
+    let pendingFile = null;
+    let pendingDataUrl = null;
+    let voiceRec = null;
+    let isRecording = false;
+
+    let posts = [];
+    let mapAlerts = [];
+    let sideChart = null, adminCatChart = null, adminBldgChart = null;
+
+    // Map state
+    let mapBldg = 'SAC';
+    let mapFloor = '3';
+    let mapRoom = 'SAC302';
+
+    const CLUB_NAMES = [
+      'Computer Club', 'Robotics Club', 'Debate Club', 'Cultural Club', 'Sports Club',
+      'Photography Club', 'Business Club', 'Law Society', 'Microbiology Club', 'IEEE Student Branch',
+      'ACM Chapter', 'Drama & Theatre', 'Music & Band', 'Social Services', 'Earth & Environment',
+      'Literature Club', 'Film & Media', 'Cyber Security Club', 'Chess & Indoor Games', 'Entrepreneurship Hub'
+    ];
+
+    const DEMO_STUDENTS = {
+      '2231279642': { id: 2, user_code: '2231279642', name: 'Balram Jaiswal', dept: 'CSE', role: 'student' },
+      '2232512642': { id: 3, user_code: '2232512642', name: 'Poner Hossain Piyal', dept: 'CSE', role: 'student' },
+      '2311045642': { id: 4, user_code: '2311045642', name: 'Tanvir Ahmed', dept: 'EEE', role: 'student' },
+      '2421089642': { id: 5, user_code: '2421089642', name: 'Nusrat Jahan', dept: 'BBA', role: 'student' },
+      '2531120642': { id: 6, user_code: '2531120642', name: 'Mahmudul Hasan', dept: 'CSE', role: 'student' }
+    };
+
+    const SAMPLE_SVG = (bg1, bg2, title, sub) => `<svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="g_${title.replace(/\W/g,'')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
+      <rect width="800" height="320" fill="url(#g_${title.replace(/\W/g,'')})"/>
+      <rect x="60" y="60" width="680" height="200" rx="20" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.25)"/>
+      <text x="400" y="150" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="30" font-weight="800">${title}</text>
+      <text x="400" y="195" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-family="Inter,sans-serif" font-size="18" font-weight="500">${sub}</text>
+    </svg>`;
+
+    const DEFAULT_POSTS = [
+      {
+        id: 101, complaint_code: 'CMP-1042', student_id: 2, author_name: 'Balram Jaiswal',
+        title: 'Wi-Fi Dropping Continuously in SAC302',
+        description: 'Campus Wi-Fi disconnects every 5 minutes during lab sessions in SAC302. Students cannot submit online quizzes.',
+        category: 'Wi-Fi', priority: 'High', status: 'In Progress', sentiment: 'Urgent',
+        location: 'SAC302', building: 'SAC', is_public: true, sla_breached: true,
+        photo_url: null, photo_svg: SAMPLE_SVG('#0f172a', '#2563eb', 'SAC302 • Wi-Fi Outage', 'Floor 3 Academic Classroom — Access Point Reset Needed'),
+        vote_count: 42, votedByMe: true, seen_count: 68, seenByMe: true, admin_seen: true,
+        reactions: { support: 19, urgent: 14, care: 4 }, myReactions: ['support'],
+        created_at: '2 hours ago', ts: Date.now() - 7200000,
+        audit_logs: [
+          { status: 'Pending', note: 'Auto-routed to IT Infrastructure (SLA: 12h)', by: 'System', at: 'Today, 2:00 PM' },
+          { status: 'In Progress', note: 'Network technician dispatched to SAC Floor 3', by: 'System Administrator', at: 'Today, 2:40 PM' }
+        ],
+        comments: [
+          { author: 'System Administrator', is_admin: true, at: '1 hour ago', body: 'IT Infrastructure is replacing the faulty router on SAC Floor 3.' }
+        ]
+      },
+      {
+        id: 102, complaint_code: 'CMP-1043', student_id: 3, author_name: 'Poner Hossain Piyal',
+        title: 'Projector Shows No Signal in NAC607',
+        description: 'The ceiling projector in NAC607 has a loose HDMI port and displays No Signal, delaying CSE 327 lectures.',
+        category: 'Academics', priority: 'High', status: 'Pending', sentiment: 'Frustrated',
+        location: 'NAC607', building: 'NAC', is_public: true, sla_breached: true,
+        photo_url: null, photo_svg: SAMPLE_SVG('#312e81', '#7c3aed', 'NAC607 • Projector Fault', 'Floor 6 Academic Classroom — HDMI Port Damaged'),
+        vote_count: 31, votedByMe: false, seen_count: 49, seenByMe: false, admin_seen: false,
+        reactions: { support: 15, urgent: 9, care: 2 }, myReactions: [],
+        created_at: '4 hours ago', ts: Date.now() - 14400000,
+        audit_logs: [{ status: 'Pending', note: 'Auto-routed to Academic Affairs', by: 'System', at: 'Today, 11:30 AM' }],
+        comments: []
+      },
+      {
+        id: 103, complaint_code: 'CMP-1044', student_id: 4, author_name: 'Tanvir Ahmed',
+        title: '4 PCs Not Booting in LIB-LAB-602',
+        description: 'Workstations 12 to 15 in Library Computer Lab 602 (Floor 6) are stuck on BIOS screen before afternoon lab.',
+        category: 'Library', priority: 'Medium', status: 'In Progress', sentiment: 'Neutral',
+        location: 'LIB-LAB-602', building: 'LIB', is_public: true, sla_breached: false,
+        photo_url: null, photo_svg: null,
+        vote_count: 18, votedByMe: false, seen_count: 27, seenByMe: false, admin_seen: true,
+        reactions: { support: 8, urgent: 3, care: 1 }, myReactions: [],
+        created_at: 'Yesterday', ts: Date.now() - 86400000,
+        audit_logs: [{ status: 'Pending', note: 'Auto-routed to Library & Labs', by: 'System', at: 'Yesterday' }],
+        comments: []
+      },
+      {
+        id: 104, complaint_code: 'CMP-1045', student_id: 5, author_name: 'Nusrat Jahan',
+        title: 'Open Roof Plaza Drainage & Lighting Issue',
+        description: 'Water accumulates near the Plaza Open Roof seating area after rain and two LED floodlights near CLUB-04 are out.',
+        category: 'Facilities', priority: 'Medium', status: 'Pending', sentiment: 'Neutral',
+        location: 'PLAZA-OPEN-ROOF', building: 'PLAZA', is_public: true, sla_breached: false,
+        photo_url: null, photo_svg: SAMPLE_SVG('#064e3b', '#059669', 'PLAZA-OPEN-ROOF', 'Open Roof Plaza & Club Corridor Maintenance'),
+        vote_count: 24, votedByMe: false, seen_count: 35, seenByMe: false, admin_seen: false,
+        reactions: { support: 12, urgent: 4, care: 6 }, myReactions: [],
+        created_at: 'Yesterday', ts: Date.now() - 95000000,
+        audit_logs: [{ status: 'Pending', note: 'Auto-routed to Facilities', by: 'System', at: 'Yesterday' }],
+        comments: []
+      },
+      {
+        id: 105, complaint_code: 'CMP-1046', student_id: 6, author_name: 'Mahmudul Hasan',
+        title: 'Private Report: Parking Gate Sensor Issue in SAC-B2',
+        description: 'The RFID barrier at Basement B2 student & faculty parking failed to open twice this morning.',
+        category: 'Parking', priority: 'Low', status: 'Resolved', sentiment: 'Neutral',
+        location: 'SAC-B2', building: 'SAC', is_public: false, sla_breached: false,
+        photo_url: null, photo_svg: null,
+        vote_count: 1, votedByMe: false, seen_count: 5, seenByMe: false, admin_seen: true,
+        reactions: { support: 1, urgent: 0, care: 0 }, myReactions: [],
+        created_at: '2 days ago', ts: Date.now() - 172800000,
+        audit_logs: [
+          { status: 'Pending', note: 'Private report submitted to Parking Office', by: 'System', at: '2 days ago' },
+          { status: 'Resolved', note: 'RFID sensor recalibrated and tested normal', by: 'System Administrator', at: '1 day ago' }
+        ],
+        comments: [{ author: 'System Administrator', is_admin: true, at: '1 day ago', body: 'Sensor recalibrated. Marked Resolved.' }]
+      }
+    ];
+
+    const DEFAULT_ALERTS = [
+      {
+        id: 501, location: 'SAC-B2', building: 'SAC', type: 'Water/Flood',
+        description: 'Minor pipe leak near Basement B2 ramp — slippery floor warning.',
+        reported_by: 'Balram Jaiswal', status: 'Active', created_at: '40 mins ago'
+      },
+      {
+        id: 502, location: 'CLUB-04', building: 'PLAZA', type: 'Electrical Hazard',
+        description: 'Sparking wall socket near Cultural Club (CLUB-04) entrance.',
+        reported_by: 'Poner Hossain Piyal', status: 'Active', created_at: '1 hour ago'
+      }
+    ];
+
+    /* =====================================================================
+       2. INITIALIZATION & BACKEND CONNECTIVITY
+       ===================================================================== */
+    window.onload = async function () {
+      const savedTheme = localStorage.getItem(LS_THEME) || 'ocean';
+      applyTheme(savedTheme);
+      document.getElementById('themeSelect').value = savedTheme;
+
+      setupDropzone();
+      loadLocalData();
+      await testBackend(false);
+    };
+
+    function loadLocalData() {
+      try {
+        posts = JSON.parse(localStorage.getItem(LS_POSTS)) || JSON.parse(JSON.stringify(DEFAULT_POSTS));
+        mapAlerts = JSON.parse(localStorage.getItem(LS_ALERTS)) || JSON.parse(JSON.stringify(DEFAULT_ALERTS));
+      } catch (e) {
+        posts = JSON.parse(JSON.stringify(DEFAULT_POSTS));
+        mapAlerts = JSON.parse(JSON.stringify(DEFAULT_ALERTS));
+      }
+    }
+
+    function saveLocalData() {
+      try {
+        localStorage.setItem(LS_POSTS, JSON.stringify(posts));
+        localStorage.setItem(LS_ALERTS, JSON.stringify(mapAlerts));
+      } catch (e) {}
+    }
+
+    async function testBackend(notify = true) {
+      try {
+        const r = await fetch(`${API_CFG.php}/complaints.php`);
+        phpOnline = r.ok;
+      } catch { phpOnline = false; }
+
+      try {
+        const r = await fetch(`${API_CFG.flask}/chat`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: 'ping' })
+        });
+        flaskOnline = r.ok;
+      } catch { flaskOnline = false; }
+
+      const dot = document.getElementById('connDot');
+      const txt = document.getElementById('connText');
+      if (phpOnline) {
+        dot.className = 'conn-dot live';
+        txt.innerText = flaskOnline ? 'Live Backend + AI' : 'Live PHP Backend';
+      } else {
+        dot.className = 'conn-dot demo';
+        txt.innerText = 'Local Demo Mode';
+      }
+      document.getElementById('phpBadge').className = `badge ${phpOnline ? 'badge-green' : 'badge-amber'}`;
+      document.getElementById('phpBadge').innerText = phpOnline ? 'Online' : 'Offline (Demo)';
+      document.getElementById('flaskBadge').className = `badge ${flaskOnline ? 'badge-green' : 'badge-amber'}`;
+      document.getElementById('flaskBadge').innerText = flaskOnline ? 'Online' : 'Offline (Demo)';
+
+      if (notify) toast(phpOnline ? 'Connected to live backend!' : 'Running in Local Demo Mode.', phpOnline ? 'success' : 'info');
+    }
+
+    async function saveAndTestBackend() {
+      API_CFG.php = document.getElementById('cfgPhpUrl').value.trim().replace(/\/+$/, '');
+      API_CFG.flask = document.getElementById('cfgFlaskUrl').value.trim().replace(/\/+$/, '');
+      localStorage.setItem('cp_php_url', API_CFG.php);
+      localStorage.setItem('cp_flask_url', API_CFG.flask);
+      await testBackend(true);
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(LS_POSTS);
+      localStorage.removeItem(LS_ALERTS);
+      loadLocalData();
+      renderAll();
+      closeModal('backendModal');
+      toast('Demo data restored.', 'info');
+    }
+
+    /* =====================================================================
+       3. ROLE-BASED AUTHENTICATION (STRICT STUDENT VS ADMIN)
+       ===================================================================== */
+    function switchLoginTab(role) {
+      loginRole = role;
+      document.getElementById('loginTabStudent').classList.toggle('active', role === 'student');
+      document.getElementById('loginTabAdmin').classList.toggle('active', role === 'admin');
+      document.getElementById('loginIdLabel').innerText = role === 'admin' ? 'Admin ID' : '10-Digit Student ID';
+      document.getElementById('loginIdInput').placeholder = role === 'admin' ? 'admin' : 'e.g., 2231279642 (starts with 223/231/242/253)';
+      document.getElementById('loginPassWrap').classList.toggle('hidden', role !== 'admin');
+      document.getElementById('loginError').classList.add('hidden');
+
+      document.getElementById('quickFillContainer').innerHTML = role === 'admin'
+        ? `<button type="button" class="btn btn-outline btn-sm btn-pill" onclick="quickLogin('admin','admin','admin')">Admin (admin / admin)</button>`
+        : `<button type="button" class="btn btn-outline btn-sm btn-pill" onclick="quickLogin('2231279642','','student')">Balram Jaiswal (2231279642)</button>
+           <button type="button" class="btn btn-outline btn-sm btn-pill" onclick="quickLogin('2232512642','','student')">Poner Hossain Piyal (2232512642)</button>`;
+    }
+
+    function quickLogin(id, pass, role) {
+      switchLoginTab(role);
+      document.getElementById('loginIdInput').value = id;
+      document.getElementById('loginPassInput').value = pass;
+      handleLogin({ preventDefault: () => {} });
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('loginIdInput').value.trim();
+      const pass = document.getElementById('loginPassInput').value.trim();
+      const err = document.getElementById('loginError');
+      err.classList.add('hidden');
+
+      // Try live PHP auth first
+      if (phpOnline) {
+        try {
+          const r = await fetch(`${API_CFG.php}/auth.php`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_code: id, password: pass, role: loginRole })
+          });
+          const data = await r.json();
+          if (r.ok && data.success && data.user) {
+            enterPortal(data.user);
+            return;
+          }
+        } catch {}
+      }
+
+      // Local validation
+      if (loginRole === 'admin') {
+        if (id === 'admin' && pass === 'admin') {
+          enterPortal({ id: 1, user_code: 'admin', name: 'System Administrator', role: 'admin' });
+        } else {
+          err.innerText = 'Invalid Admin credentials. Use admin / admin.';
+          err.classList.remove('hidden');
+        }
+      } else {
+        if (!/^(223|231|242|253)\d{7}$/.test(id)) {
+          err.innerText = 'Enter a valid 10-digit Student ID starting with 223, 231, 242, or 253.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const user = DEMO_STUDENTS[id] || { id: Number(id.slice(-4)), user_code: id, name: `Student (${id})`, dept: 'CSE', role: 'student' };
+        enterPortal(user);
+      }
+    }
+
+    function enterPortal(user) {
+      currentUser = user;
+      const isAdmin = user.role === 'admin';
+
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('chatFab').classList.remove('hidden');
+
+      // STRICT ROLE PERMISSIONS: Admin CANNOT report/post complaints or create map alerts
+      document.getElementById('studentComposer').classList.toggle('hidden', isAdmin);
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+
+      const initials = user.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('sideAvatar').innerText = initials;
+      document.getElementById('sideAvatar').style.background = isAdmin ? '#dc2626' : 'var(--accent)';
+      document.getElementById('compAvatar').innerText = initials;
+      document.getElementById('sideName').innerText = user.name;
+      document.getElementById('sideMeta').innerText = `${user.user_code} • ${isAdmin ? 'Administrator' : 'Student'}`;
+      document.getElementById('navUserLabel').innerText = isAdmin ? 'Admin (Logout)' : `${user.name.split(' ')[0]} (Logout)`;
+
+      const roleBadge = document.getElementById('roleNoticeBadge');
+      roleBadge.className = `badge ${isAdmin ? 'badge-red' : 'badge-blue'}`;
+      roleBadge.innerText = isAdmin ? 'Admin Mode (Read/Resolve Only)' : 'Student Portal Active';
+
+      switchWorkspace('feed');
+      renderAll();
+      toast(`Welcome, ${user.name}!`, 'success');
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('chatFab').classList.add('hidden');
+      document.getElementById('chatPanel').classList.remove('open');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function switchWorkspace(tab) {
+      activeWorkspace = tab;
+      document.getElementById('viewFeed').classList.toggle('hidden', tab !== 'feed');
+      document.getElementById('viewMap').classList.toggle('hidden', tab !== 'map');
+      document.getElementById('viewKanban').classList.toggle('hidden', tab !== 'kanban');
+      document.getElementById('viewAnalytics').classList.toggle('hidden', tab !== 'analytics');
+      document.querySelectorAll('.nav-item-btn[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+
+      if (tab === 'map') renderMap();
+      if (tab === 'kanban') renderKanban();
+      if (tab === 'analytics') renderAdminCharts();
+    }
+
+    /* =====================================================================
+       4. STUDENT COMPLAINT SUBMISSION, VOICE DICTATION & AI ASSIST
+       ===================================================================== */
+    function setupDropzone() {
+      const dz = document.getElementById('dropzone');
+      ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+      ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+      dz.addEventListener('drop', e => { if (e.dataTransfer.files[0]) handlePhotoSelect(e.dataTransfer.files[0]); });
+    }
+
+    function handlePhotoSelect(file) {
+      if (!file || !file.type.startsWith('image/')) return toast('Please choose an image file.', 'warning');
+      pendingFile = file;
+      const r = new FileReader();
+      r.onload = ev => {
+        pendingDataUrl = ev.target.result;
+        document.getElementById('photoPreviewImg').src = pendingDataUrl;
+        document.getElementById('photoPreviewWrap').classList.remove('hidden');
+        document.getElementById('dropzone').classList.add('hidden');
+      };
+      r.readAsDataURL(file);
+    }
+
+    function clearPhoto() {
+      pendingFile = null; pendingDataUrl = null;
+      document.getElementById('photoInput').value = '';
+      document.getElementById('photoPreviewWrap').classList.add('hidden');
+      document.getElementById('dropzone').classList.remove('hidden');
+    }
+
+    function toggleVoiceDictation() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return toast('Voice dictation is not supported in this browser.', 'warning');
+      const btn = document.getElementById('voiceBtn');
+      if (isRecording && voiceRec) { voiceRec.stop(); return; }
+      voiceRec = new SR();
+      voiceRec.lang = 'en-US';
+      voiceRec.onstart = () => { isRecording = true; btn.classList.add('voice-recording'); btn.innerHTML = '<i class="fa-solid fa-stop"></i> Listening...'; };
+      voiceRec.onend = () => { isRecording = false; btn.classList.remove('voice-recording'); btn.innerHTML = '<i class="fa-solid fa-microphone"></i> Voice'; };
+      voiceRec.onresult = e => {
+        const transcript = e.results[0][0].transcript;
+        const desc = document.getElementById('compDesc');
+        desc.value = (desc.value ? desc.value + ' ' : '') + transcript;
+      };
+      voiceRec.start();
+    }
+
+    async function runAIAssist() {
+      const text = (document.getElementById('compTitle').value + ' ' + document.getElementById('compDesc').value).trim();
+      if (!text) return toast('Enter a headline or description first.', 'info');
+      let res = null;
+      if (flaskOnline) {
+        try {
+          const r = await fetch(`${API_CFG.flask}/analyze`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+          if (r.ok) res = await r.json();
+        } catch {}
+      }
+      if (!res) {
+        const t = text.toLowerCase();
+        let cat = 'Academics';
+        if (/wifi|wi-fi|internet|network|router/.test(t)) cat = 'Wi-Fi';
+        else if (/library|lab|pc|computer|book/.test(t)) cat = 'Library';
+        else if (/parking|basement|b1|b2|b3|bus|gate/.test(t)) cat = 'Parking';
+        else if (/lounge|plaza|club|ac|water|clean|light/.test(t)) cat = 'Facilities';
+        else if (/accident|fire|hazard|security|guard/.test(t)) cat = 'Security';
+        const prio = /urgent|emergency|fire|outage|broken|immediately/.test(t) ? 'High' : 'Medium';
+        res = { suggested_category: cat, suggested_priority: prio, sentiment: prio === 'High' ? 'Urgent' : 'Neutral' };
+      }
+      document.getElementById('compCategory').value = res.suggested_category;
+      document.getElementById('compPriority').value = res.suggested_priority;
+      const loc = document.getElementById('compLocation').value.trim().toUpperCase();
+      const dup = posts.find(p => p.status !== 'Resolved' && p.is_public && (p.category === res.suggested_category || (loc && p.location === loc)));
+      const box = document.getElementById('aiAssistBox');
+      box.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> <b>AI Assist:</b> Category <b>${res.suggested_category}</b> • Priority <b>${res.suggested_priority}</b> • Sentiment <b>${res.sentiment}</b>` +
+        (dup ? `<br><span style="color:#b45309;"><i class="fa-solid fa-triangle-exclamation"></i> Similar open issue: <b>#${dup.complaint_code}</b> (${dup.location})</span>` : '');
+      box.classList.remove('hidden');
+    }
+
+    async function runAIImprove() {
+      const descEl = document.getElementById('compDesc');
+      if (!descEl.value.trim()) return toast('Write a draft description first.', 'info');
+      if (flaskOnline) {
+        try {
+          const r = await fetch(`${API_CFG.flask}/improve`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: descEl.value }) });
+          if (r.ok) { const d = await r.json(); if (d.improved) { descEl.value = d.improved; return toast('Text polished by Flask AI!', 'success'); } }
+        } catch {}
+      }
+      const loc = document.getElementById('compLocation').value.trim() || 'the designated campus area';
+      descEl.value = `Issue reported at ${loc}: ${descEl.value.trim().replace(/^[a-z]/, c => c.toUpperCase())}. Prompt inspection and resolution by the relevant department is requested.`;
+      toast('Description refined with AI Assist!', 'success');
+    }
+
+    function detectBuilding(loc) {
+      const u = loc.toUpperCase();
+      if (u.startsWith('NAC')) return 'NAC';
+      if (u.startsWith('LIB')) return 'LIB';
+      if (u.startsWith('PLAZA') || u.startsWith('CLUB')) return 'PLAZA';
+      if (u.startsWith('ADM')) return 'ADM';
+      return 'SAC';
+    }
+
+    async function submitComplaint(e) {
+      e.preventDefault();
+      if (currentUser.role === 'admin') return; // Strict block
+
+      const title = document.getElementById('compTitle').value.trim();
+      const description = document.getElementById('compDesc').value.trim();
+      const category = document.getElementById('compCategory').value;
+      const priority = document.getElementById('compPriority').value;
+      const location = document.getElementById('compLocation').value.trim().toUpperCase();
+      const is_public = document.getElementById('compPublicToggle').checked;
+      const building = detectBuilding(location);
+
+      const code = `CMP-${1047 + posts.length}`;
+      const newPost = {
+        id: Date.now(), complaint_code: code, student_id: currentUser.id, author_name: currentUser.name,
+        title, description, category, priority, status: 'Pending',
+        sentiment: (priority === 'Critical' || priority === 'High') ? 'Urgent' : 'Neutral',
+        location, building, is_public, sla_breached: false,
+        photo_url: pendingDataUrl, photo_svg: null,
+        vote_count: 1, votedByMe: true, seen_count: 1, seenByMe: true, admin_seen: false,
+        reactions: { support: 0, urgent: 0, care: 0 }, myReactions: [],
+        created_at: 'Just now', ts: Date.now(),
+        audit_logs: [{ status: 'Pending', note: `${is_public ? 'Public feed post' : 'Private admin report'} routed to ${category}`, by: 'System', at: 'Just now' }],
+        comments: []
+      };
+
+      if (phpOnline) {
+        try {
+          const fd = new FormData();
+          Object.entries({ student_id: currentUser.id, title, description, category, priority, room_code: location, building, is_public: is_public ? 1 : 0 }).forEach(([k, v]) => fd.append(k, v));
+          if (pendingFile) fd.append('photo', pendingFile);
+          await fetch(`${API_CFG.php}/complaints.php`, { method: 'POST', body: fd });
+        } catch {}
+      }
+
+      posts.unshift(newPost);
+      saveLocalData();
+      document.getElementById('complaintForm').reset();
+      document.getElementById('compPublicToggle').checked = true;
+      document.getElementById('aiAssistBox').classList.add('hidden');
+      clearPhoto();
+      renderAll();
+      toast(`#${code} submitted (${is_public ? 'Posted to Campus Feed' : 'Private to Admin'})!`, 'success');
+    }
+
+    /* =====================================================================
+       5. FEED INTERACTIONS (VOTE, REACT, SEEN, COMMENT, ADMIN RESOLVE)
+       ===================================================================== */
+    function toggleVote(id) {
+      const p = posts.find(x => x.id === id); if (!p) return;
+      p.votedByMe = !p.votedByMe;
+      p.vote_count += p.votedByMe ? 1 : -1;
+      saveLocalData(); renderAll();
+    }
+
+    function toggleReaction(id, type) {
+      const p = posts.find(x => x.id === id); if (!p) return;
+      p.myReactions = p.myReactions || [];
+      p.reactions = p.reactions || { support: 0, urgent: 0, care: 0 };
+      if (p.myReactions.includes(type)) {
+        p.myReactions = p.myReactions.filter(r => r !== type);
+        p.reactions[type] = Math.max(0, (p.reactions[type] || 0) - 1);
+      } else {
+        p.myReactions.push(type);
+        p.reactions[type] = (p.reactions[type] || 0) + 1;
+      }
+      saveLocalData(); renderFeed();
+    }
+
+    function toggleSeen(id) {
+      const p = posts.find(x => x.id === id); if (!p) return;
+      if (currentUser.role === 'admin') {
+        p.admin_seen = !p.admin_seen;
+        if (p.admin_seen && !p.seenByMe) { p.seenByMe = true; p.seen_count += 1; }
+        toast(p.admin_seen ? `Marked #${p.complaint_code} as Official Admin Seen ✓` : 'Removed Admin Seen badge', 'info');
+      } else {
+        p.seenByMe = !p.seenByMe;
+        p.seen_count += p.seenByMe ? 1 : -1;
+      }
+      saveLocalData(); renderFeed();
+    }
+
+    function addComment(e, id) {
+      e.preventDefault();
+      const inp = document.getElementById(`cInput-${id}`);
+      const body = inp.value.trim(); if (!body) return;
+      const p = posts.find(x => x.id === id); if (!p) return;
+      p.comments.push({ author: currentUser.name, is_admin: currentUser.role === 'admin', at: 'Just now', body });
+      if (currentUser.role === 'admin') p.admin_seen = true;
+      saveLocalData(); renderFeed();
+      document.getElementById(`cDrawer-${id}`)?.classList.remove('hidden');
+    }
+
+    function adminUpdatePost(id) {
+      const p = posts.find(x => x.id === id); if (!p) return;
+      const st = document.getElementById(`aStatus-${id}`).value;
+      const pr = document.getElementById(`aPrio-${id}`).value;
+      p.status = st; p.priority = pr; p.admin_seen = true;
+      if (st === 'Resolved') p.sla_breached = false;
+      p.audit_logs.push({ status: st, note: `Admin updated status to ${st} (${pr})`, by: currentUser.name, at: 'Just now' });
+      saveLocalData(); renderAll();
+      toast(`#${p.complaint_code} updated to ${st}.`, 'success');
+    }
+
+    async function adminDraftReply(id) {
+      const p = posts.find(x => x.id === id); if (!p) return;
+      document.getElementById(`cDrawer-${id}`)?.classList.remove('hidden');
+      const inp = document.getElementById(`cInput-${id}`);
+      let draft = `Hello ${p.author_name}, regarding #${p.complaint_code} at ${p.location} (${p.category}): status is now '${p.status}'. Our team is addressing this promptly.`;
+      if (flaskOnline) {
+        try {
+          const r = await fetch(`${API_CFG.flask}/draft-reply`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) });
+          if (r.ok) { const d = await r.json(); if (d.draft) draft = d.draft; }
+        } catch {}
+      }
+      inp.value = draft; inp.focus();
+    }
+
+    function showAISummary(id) {
+      const p = posts.find(x => x.id === id); if (!p) return;
+      document.getElementById('timelineTitle').innerText = `AI Summary & Audit — #${p.complaint_code}`;
+      document.getElementById('timelineBody').innerHTML = `
+        <div style="padding:12px;border-radius:12px;background:var(--accent-soft);margin-bottom:14px;" class="small">
+          <b><i class="fa-solid fa-wand-magic-sparkles"></i> AI History Summary:</b><br>
+          Ticket <b>#${p.complaint_code}</b> at <b>${p.location}</b> (${p.category}, ${p.priority} priority) has <b>${p.vote_count} votes</b> and <b>${p.comments.length} comments</b>. Current status: <b>${p.status}</b>.
+        </div>
+        <div class="timeline">${p.audit_logs.map(l => `<div class="timeline-step"><div class="bold small">${esc(l.status)}</div><div class="xs muted">${esc(l.note)} • ${esc(l.by)} (${esc(l.at)})</div></div>`).join('')}</div>`;
+      openModal('timelineModal');
+    }
+
+    function trackComplaintById() {
+      const val = document.getElementById('trackIdInput').value.trim().replace(/^#/, '').toUpperCase();
+      if (!val) return;
+      const p = posts.find(x => x.complaint_code.toUpperCase() === val);
+      if (!p) return toast(`Complaint #${val} not found.`, 'warning');
+      showAISummary(p.id);
+    }
+
+    /* =====================================================================
+       6. RENDERING: FEED, KANBAN, SIDEBAR & CHARTS
+       ===================================================================== */
+    function setSort(m) {
+      sortMode = m;
+      document.querySelectorAll('#sortBar button').forEach(b => {
+        const on = b.dataset.sort === m;
+        b.className = `btn btn-sm ${on ? 'btn-primary' : 'btn-outline'}`;
+      });
+      renderFeed();
+    }
+
+    function setChip(c) {
+      chipFilter = c; roomFilter = null;
+      document.querySelectorAll('#chipBar button').forEach(b => {
+        const on = b.dataset.chip === c;
+        b.className = `btn btn-sm btn-pill ${on ? 'btn-primary' : 'btn-outline'} ${b.classList.contains('admin-only') ? 'admin-only' : ''}`;
+      });
+      renderFeed();
+    }
+
+    function getVisiblePosts() {
+      const isAdmin = currentUser?.role === 'admin';
+      // Students see public posts + their own private reports; Admin sees ALL
+      let list = posts.filter(p => isAdmin || p.is_public || p.student_id === currentUser?.id);
+
+      if (roomFilter) list = list.filter(p => p.location.toUpperCase() === roomFilter.toUpperCase());
+      if (chipFilter === 'sla') list = list.filter(p => p.sla_breached && p.status !== 'Resolved');
+      else if (chipFilter === 'private') list = list.filter(p => !p.is_public);
+      else if (chipFilter !== 'all') list = list.filter(p => p.building === chipFilter);
+
+      if (searchQuery) {
+        list = list.filter(p =>
+          p.complaint_code.toLowerCase().includes(searchQuery) ||
+          p.title.toLowerCase().includes(searchQuery) ||
+          p.description.toLowerCase().includes(searchQuery) ||
+          p.location.toLowerCase().includes(searchQuery) ||
+          p.category.toLowerCase().includes(searchQuery)
+        );
+      }
+
+      if (sortMode === 'resolved') list = list.filter(p => p.status === 'Resolved');
+      else if (sortMode === 'votes') list.sort((a, b) => b.vote_count - a.vote_count);
+      else if (sortMode === 'latest') list.sort((a, b) => b.ts - a.ts);
+      else {
+        const w = { Critical: 4, High: 3, Medium: 2, Low: 1 };
+        list.sort((a, b) => ((b.status !== 'Resolved') - (a.status !== 'Resolved')) || ((w[b.priority] || 1) - (w[a.priority] || 1)) || (b.vote_count - a.vote_count));
+      }
+      return list;
+    }
+
+    function renderAll() {
+      renderCountersAndBanners();
+      renderFeed();
+      renderRightSidebar();
+      if (activeWorkspace === 'map') renderMap();
+      if (activeWorkspace === 'kanban') renderKanban();
+      if (activeWorkspace === 'analytics') renderAdminCharts();
+    }
+
+    function renderCountersAndBanners() {
+      const activeAlerts = mapAlerts.filter(a => a.status === 'Active');
+      const slaOverdue = posts.filter(p => p.sla_breached && p.status !== 'Resolved');
+
+      document.getElementById('navAlertCount').innerText = activeAlerts.length;
+      document.getElementById('cntFeed').innerText = getVisiblePosts().length;
+      document.getElementById('cntAlerts').innerText = activeAlerts.length;
+      document.getElementById('cntOpen').innerText = posts.filter(p => p.status !== 'Resolved').length;
+      document.getElementById('cntSla').innerText = slaOverdue.length;
+
+      const alertBanner = document.getElementById('activeAlertsBanner');
+      if (activeAlerts.length > 0) {
+        alertBanner.classList.remove('hidden');
+        document.getElementById('activeAlertsText').innerText = `${activeAlerts.length} Active Campus Alert(s): ${activeAlerts.map(a => `${a.type} at ${a.location}`).join(' • ')}`;
+      } else alertBanner.classList.add('hidden');
+
+      const slaB = document.getElementById('slaBanner');
+      if (slaOverdue.length > 0) {
+        slaB.classList.remove('hidden');
+        document.getElementById('slaBannerText').innerText = `${slaOverdue.length} complaint(s) exceeded SLA target resolution time.`;
+      } else slaB.classList.add('hidden');
+
+      // Building health sidebar
+      const bldgs = [
+        { k: 'SAC', n: 'SAC Building' }, { k: 'NAC', n: 'NAC Building' },
+        { k: 'PLAZA', n: 'Plaza & Clubs' }, { k: 'LIB', n: 'Library & Labs' }, { k: 'ADM', n: 'Admin Bldg' }
+      ];
+      document.getElementById('buildingHealthList').innerHTML = bldgs.map(b => {
+        const aCnt = activeAlerts.filter(a => a.building === b.k).length;
+        const cCnt = posts.filter(p => p.building === b.k && p.status !== 'Resolved').length;
+        const badge = aCnt > 0 ? `<span class="badge badge-red">${aCnt} Alert</span>` : (cCnt > 0 ? `<span class="badge badge-amber">${cCnt} Open</span>` : `<span class="badge badge-green">Normal</span>`);
+        return `<div onclick="openMapModal('${b.k}')" style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:10px;background:var(--surface);cursor:pointer;" class="xs bold"><span>${b.n}</span>${badge}</div>`;
+      }).join('');
+    }
+
+    function renderFeed() {
+      const list = getVisiblePosts();
+      document.getElementById('feedCounter').innerText = `${list.length} post${list.length === 1 ? '' : 's'}`;
+
+      const rf = document.getElementById('roomFilterTag');
+      if (roomFilter) {
+        rf.className = 'badge badge-dark';
+        rf.innerHTML = `Location: ${roomFilter} <i class="fa-solid fa-xmark" style="cursor:pointer;margin-left:4px;" onclick="roomFilter=null;renderFeed();"></i>`;
+      } else rf.className = 'hidden';
+
+      const container = document.getElementById('feedList');
+      if (!list.length) {
+        container.innerHTML = `<div class="glass" style="padding:40px;text-align:center;"><i class="fa-regular fa-folder-open" style="font-size:2rem;color:var(--text-muted);margin-bottom:8px;"></i><div class="bold">No matching complaints</div></div>`;
+        return;
+      }
+
+      const isAdmin = currentUser?.role === 'admin';
+      const stCls = { Pending: 'badge-amber', 'In Progress': 'badge-blue', Resolved: 'badge-green' };
+      const prCls = { Critical: 'badge-red', High: 'badge-red', Medium: 'badge-amber', Low: 'badge-purple' };
+
+      container.innerHTML = list.map(p => {
+        const init = (p.author_name || 'ST').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        const media = (p.photo_svg || p.photo_url) ? `<div class="post-media" onclick="openLightbox(${p.id})">${p.photo_svg || `<img src="${p.photo_url}" alt="Photo">`}</div>` : '';
+        const adminBar = isAdmin ? `
+          <div class="admin-bar">
+            <span class="xs bold" style="color:var(--accent);"><i class="fa-solid fa-shield-halved"></i> Admin Controls</span>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <select id="aStatus-${p.id}" class="select" style="width:auto;padding:5px 8px;font-size:0.76rem;">
+                <option value="Pending" ${p.status==='Pending'?'selected':''}>Pending</option>
+                <option value="In Progress" ${p.status==='In Progress'?'selected':''}>In Progress</option>
+                <option value="Resolved" ${p.status==='Resolved'?'selected':''}>Resolved / Normal</option>
+              </select>
+              <select id="aPrio-${p.id}" class="select" style="width:auto;padding:5px 8px;font-size:0.76rem;">
+                <option value="Critical" ${p.priority==='Critical'?'selected':''}>Critical</option>
+                <option value="High" ${p.priority==='High'?'selected':''}>High</option>
+                <option value="Medium" ${p.priority==='Medium'?'selected':''}>Medium</option>
+                <option value="Low" ${p.priority==='Low'?'selected':''}>Low</option>
+              </select>
+              <button class="btn btn-success btn-sm" onclick="adminUpdatePost(${p.id})"><i class="fa-solid fa-check"></i> Save</button>
+              <button class="btn btn-primary btn-sm" onclick="adminDraftReply(${p.id})"><i class="fa-solid fa-robot"></i> AI Reply</button>
+              <button class="btn btn-outline btn-sm" onclick="showAISummary(${p.id})"><i class="fa-solid fa-wand-magic-sparkles"></i> Summary</button>
+            </div>
+          </div>` : '';
+
+        return `
+          <article class="glass feed-card" id="post-${p.id}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="avatar">${init}</div>
+                <div>
+                  <div class="bold small">${esc(p.author_name)} <span class="xs muted" style="font-weight:500;">• ${esc(p.created_at)}</span></div>
+                  <button class="badge badge-blue" style="margin-top:3px;cursor:pointer;" onclick="jumpToMapRoom('${esc(p.location)}')">
+                    <i class="fa-solid fa-location-dot"></i> ${esc(p.location)}
+                  </button>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;">
+                <span class="badge badge-dark">#${esc(p.complaint_code)}</span>
+                <span class="badge ${stCls[p.status] || 'badge-blue'}">${esc(p.status)}</span>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              <span class="badge" style="background:var(--surface);color:var(--text-main);">${esc(p.category)}</span>
+              <span class="badge ${prCls[p.priority] || 'badge-blue'}">${esc(p.priority)}</span>
+              ${!p.is_public ? `<span class="badge badge-purple"><i class="fa-solid fa-lock"></i> Private Report</span>` : ''}
+              ${(p.sla_breached && p.status !== 'Resolved') ? `<span class="badge badge-red"><i class="fa-solid fa-clock"></i> SLA Overdue</span>` : ''}
+              ${p.admin_seen ? `<span class="badge badge-green"><i class="fa-solid fa-check-double"></i> Official Admin Seen ✓</span>` : ''}
+            </div>
+
+            ${adminBar}
+
+            <h4 style="font-size:1rem;font-weight:700;margin-bottom:5px;">${esc(p.title)}</h4>
+            <p class="small" style="color:var(--text-main);">${esc(p.description)}</p>
+            ${media}
+
+            <!-- Emoji Reactions -->
+            <div class="reactions-row">
+              <button class="react-pill ${(p.myReactions||[]).includes('support')?'reacted':''}" onclick="toggleReaction(${p.id},'support')">👍 Support <b>${p.reactions?.support||0}</b></button>
+              <button class="react-pill ${(p.myReactions||[]).includes('urgent')?'reacted':''}" onclick="toggleReaction(${p.id},'urgent')">🚨 Urgent <b>${p.reactions?.urgent||0}</b></button>
+              <button class="react-pill ${(p.myReactions||[]).includes('care')?'reacted':''}" onclick="toggleReaction(${p.id},'care')">❤️ Care <b>${p.reactions?.care||0}</b></button>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+              <button class="action-btn ${p.votedByMe?'active':''}" onclick="toggleVote(${p.id})"><i class="fa-solid fa-thumbs-up"></i> Vote (${p.vote_count})</button>
+              <button class="action-btn" onclick="document.getElementById('cDrawer-${p.id}').classList.toggle('hidden')"><i class="fa-regular fa-comment-dots"></i> Comment (${p.comments.length})</button>
+              <button class="action-btn ${(isAdmin ? p.admin_seen : p.seenByMe)?'seen-on':''}" onclick="toggleSeen(${p.id})"><i class="fa-regular fa-eye"></i> Seen (${p.seen_count})</button>
+              <button class="action-btn" onclick="showAISummary(${p.id})"><i class="fa-solid fa-clock-rotate-left"></i> Audit</button>
+            </div>
+
+            <!-- Comments Drawer -->
+            <div id="cDrawer-${p.id}" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--card-border);">
+              ${p.comments.length ? p.comments.map(c => `
+                <div class="comment-box ${c.is_admin?'admin-reply':''}">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+                    <span class="xs bold">${c.is_admin?'<i class="fa-solid fa-circle-check" style="color:var(--accent);"></i> ':''}${esc(c.author)}</span>
+                    <span class="xs muted">${esc(c.at)}</span>
+                  </div>
+                  <div class="small">${esc(c.body)}</div>
+                </div>`).join('') : '<div class="xs muted" style="text-align:center;margin-bottom:8px;">No comments yet.</div>'}
+              <form onsubmit="addComment(event, ${p.id})" style="display:flex;gap:6px;">
+                <input type="text" id="cInput-${p.id}" class="input" style="padding:7px 12px;border-radius:999px;" placeholder="${isAdmin?'Write official admin reply...':'Write a comment...'}" required>
+                <button type="submit" class="btn btn-primary btn-sm btn-pill"><i class="fa-solid fa-paper-plane"></i></button>
+              </form>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function renderRightSidebar() {
+      document.getElementById('statTotal').innerText = posts.length;
+      document.getElementById('statResolved').innerText = posts.filter(p => p.status === 'Resolved').length;
+      document.getElementById('statAlerts').innerText = mapAlerts.filter(a => a.status === 'Active').length;
+      document.getElementById('statSla').innerText = posts.filter(p => p.sla_breached && p.status !== 'Resolved').length;
+
+      const top3 = [...posts].filter(p => p.is_public).sort((a, b) => b.vote_count - a.vote_count).slice(0, 3);
+      document.getElementById('topVotedList').innerHTML = top3.map((p, i) => `
+        <div onclick="switchWorkspace('feed');document.getElementById('post-${p.id}')?.scrollIntoView({behavior:'smooth',block:'center'})"
+             style="padding:8px 10px;border-radius:10px;background:var(--surface);display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+          <div style="min-width:0;">
+            <div class="xs bold" style="color:var(--accent);">#${i + 1} • ${esc(p.location)}</div>
+            <div class="xs" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.title)}</div>
+          </div>
+          <span class="badge badge-red"><i class="fa-solid fa-thumbs-up"></i> ${p.vote_count}</span>
+        </div>`).join('');
+
+      // Mini Doughnut Chart
+      const cats = ['Wi-Fi', 'Academics', 'Library', 'Facilities', 'Parking', 'Security'];
+      const vals = cats.map(c => posts.filter(p => p.category === c).length);
+      const ctx = document.getElementById('sideCatChart');
+      if (sideChart) sideChart.destroy();
+      sideChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels: cats, datasets: [{ data: vals, backgroundColor: ['#2563eb', '#7c3aed', '#10b981', '#f59e0b', '#e11d48', '#06b6d4'], borderWidth: 0 }] },
+        options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
+      });
+    }
+
+    function renderKanban() {
+      const cols = { Pending: [], 'In Progress': [], Resolved: [] };
+      posts.forEach(p => (cols[p.status] || cols.Pending).push(p));
+      document.getElementById('kCntPending').innerText = cols.Pending.length;
+      document.getElementById('kCntProgress').innerText = cols['In Progress'].length;
+      document.getElementById('kCntResolved').innerText = cols.Resolved.length;
+
+      const cardHtml = p => `
+        <div class="kanban-card" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', ${p.id})">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+            <span class="badge badge-dark">#${esc(p.complaint_code)}</span>
+            <span class="badge badge-blue">${esc(p.location)}</span>
+          </div>
+          <div class="small bold" style="margin-bottom:4px;">${esc(p.title)}</div>
+          <div class="xs muted">${esc(p.category)} • ${esc(p.priority)} ${!p.is_public ? '• Private' : ''}</div>
+        </div>`;
+
+      document.getElementById('kanbanPending').innerHTML = cols.Pending.map(cardHtml).join('');
+      document.getElementById('kanbanProgress').innerHTML = cols['In Progress'].map(cardHtml).join('');
+      document.getElementById('kanbanResolved').innerHTML = cols.Resolved.map(cardHtml).join('');
+    }
+
+    function allowDrop(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+    function leaveDrop(e) { e.currentTarget.classList.remove('drag-over'); }
+    function dropCard(e, newStatus) {
+      e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+      const id = Number(e.dataTransfer.getData('text/plain'));
+      const p = posts.find(x => x.id === id); if (!p || p.status === newStatus) return;
+      p.status = newStatus; p.admin_seen = true;
+      if (newStatus === 'Resolved') p.sla_breached = false;
+      p.audit_logs.push({ status: newStatus, note: `Moved to ${newStatus} via Kanban`, by: currentUser.name, at: 'Just now' });
+      saveLocalData(); renderAll();
+      toast(`Moved #${p.complaint_code} to ${newStatus}.`, 'success');
+    }
+
+    function renderAdminCharts() {
+      const cats = ['Wi-Fi', 'Academics', 'Library', 'Facilities', 'Parking', 'Security'];
+      const bldgs = ['SAC', 'NAC', 'PLAZA', 'LIB', 'ADM'];
+      if (adminCatChart) adminCatChart.destroy();
+      if (adminBldgChart) adminBldgChart.destroy();
+
+      adminCatChart = new Chart(document.getElementById('adminCatChart'), {
+        type: 'bar',
+        data: { labels: cats, datasets: [{ label: 'Tickets', data: cats.map(c => posts.filter(p => p.category === c).length), backgroundColor: '#2563eb', borderRadius: 8 }] },
+        options: { plugins: { legend: { display: false } } }
+      });
+      adminBldgChart = new Chart(document.getElementById('adminBldgChart'), {
+        type: 'bar',
+        data: { labels: bldgs, datasets: [{ label: 'Open Issues', data: bldgs.map(b => posts.filter(p => p.building === b && p.status !== 'Resolved').length), backgroundColor: '#ef4444', borderRadius: 8 }] },
+        options: { plugins: { legend: { display: false } } }
+      });
+    }
+
+    /* =====================================================================
+       7. COMPLETE 5-BUILDING INTERACTIVE CAMPUS MAP & ALERTS
+       ===================================================================== */
+    function getFloorsForBuilding(bldg) {
+      if (bldg === 'SAC' || bldg === 'NAC') {
+        return [
+          ...['9', '8', '7', '6', '5', '4', '3', '2'].map(f => ({ id: f, label: `Floor ${f} (Classes)`, cls: 'academic', zone: 'Academic Classrooms' })),
+          { id: '1', label: 'Floor 1 (Lounges)', cls: 'lounge', zone: 'Male & Female Lounges' },
+          { id: 'B1', label: 'Basement B1 (Parking)', cls: 'basement', zone: 'Student & Faculty Parking' },
+          { id: 'B2', label: 'Basement B2 (Parking)', cls: 'basement', zone: 'Student & Faculty Parking' },
+          { id: 'B3', label: 'Basement B3 (Parking)', cls: 'basement', zone: 'Student & Faculty Parking' }
+        ];
+      }
+      if (bldg === 'PLAZA') {
+        return [
+          { id: 'ROOF', label: 'Open Roof Plaza', cls: 'academic', zone: 'Open Roof Plaza' },
+          { id: 'CLUBS', label: '20 Club Rooms', cls: 'lounge', zone: 'Student Club Rooms (CLUB-01 to CLUB-20)' }
+        ];
+      }
+      if (bldg === 'LIB') {
+        return [
+          { id: '7', label: 'Floor 7 (Computer Labs)', cls: 'lab', zone: 'Computer Labs (F5–F7)' },
+          { id: '6', label: 'Floor 6 (Computer Labs)', cls: 'lab', zone: 'Computer Labs (F5–F7)' },
+          { id: '5', label: 'Floor 5 (Computer Labs)', cls: 'lab', zone: 'Computer Labs (F5–F7)' },
+          { id: '4', label: 'Floor 4 (Silent Study)', cls: 'academic', zone: 'Study Hall & Library (F2–F4)' },
+          { id: '3', label: 'Floor 3 (Book Stacks)', cls: 'academic', zone: 'Study Hall & Library (F2–F4)' },
+          { id: '2', label: 'Floor 2 (Main Study Hall)', cls: 'academic', zone: 'Study Hall & Library (F2–F4)' }
+        ];
+      }
+      return [
+        { id: '3', label: 'Floor 3 (Proctor & Exams)', cls: 'lab', zone: 'Administration' },
+        { id: '2', label: 'Floor 2 (Accounts & Affairs)', cls: 'academic', zone: 'Administration' },
+        { id: '1', label: 'Floor 1 (Registrar & Admissions)', cls: 'academic', zone: 'Administration' }
+      ];
+    }
+
+    function getRoomsForFloor(bldg, fl) {
+      if (bldg === 'SAC' || bldg === 'NAC') {
+        if (fl === '1') return [
+          { code: `${bldg}-F1-Male-Lounge`, name: 'Male Lounge', icon: 'fa-couch' },
+          { code: `${bldg}-F1-Female-Lounge`, name: 'Female Lounge', icon: 'fa-couch' }
+        ];
+        if (fl.startsWith('B')) return [
+          { code: `${bldg}-${fl}`, name: `${fl} Parking Zone`, icon: 'fa-square-parking' },
+          { code: `${bldg}-${fl}-Student`, name: `${fl} Student Bay`, icon: 'fa-car' },
+          { code: `${bldg}-${fl}-Faculty`, name: `${fl} Faculty Bay`, icon: 'fa-car-side' }
+        ];
+        return Array.from({ length: 10 }, (_, i) => {
+          const num = String(i + 1).padStart(2, '0');
+          return { code: `${bldg}${fl}${num}`, name: `Classroom ${fl}${num}`, icon: 'fa-chalkboard-user' };
+        });
+      }
+      if (bldg === 'PLAZA') {
+        if (fl === 'ROOF') return [{ code: 'PLAZA-OPEN-ROOF', name: 'Open Roof Plaza', icon: 'fa-sun' }];
+        return CLUB_NAMES.map((name, i) => ({ code: `CLUB-${String(i + 1).padStart(2, '0')}`, name, icon: 'fa-people-group' }));
+      }
+      if (bldg === 'LIB') {
+        if (['5', '6', '7'].includes(fl)) {
+          return Array.from({ length: 5 }, (_, i) => ({ code: `LIB-LAB-${fl}0${i + 1}`, name: `Computer Lab ${fl}0${i + 1}`, icon: 'fa-desktop' }));
+        }
+        const map = { '2': ['LIB-F2-Study', 'Main Study Hall'], '3': ['LIB-F3-Books', 'Library Book Stacks'], '4': ['LIB-F4-Silent', 'Silent Reading Zone'] };
+        return [{ code: map[fl][0], name: map[fl][1], icon: 'fa-book-open' }];
+      }
+      const adm = {
+        '1': [{ code: 'ADM-101', name: 'Registrar Office', icon: 'fa-building-columns' }, { code: 'ADM-102', name: 'Admissions Office', icon: 'fa-id-card' }],
+        '2': [{ code: 'ADM-201', name: 'Accounts Office', icon: 'fa-file-invoice-dollar' }, { code: 'ADM-202', name: 'Student Affairs', icon: 'fa-hands-helping' }],
+        '3': [{ code: 'ADM-301', name: 'Proctor Office', icon: 'fa-shield-halved' }, { code: 'ADM-302', name: 'Controller of Exams', icon: 'fa-award' }]
+      };
+      return adm[fl] || [];
+    }
+
+    function openMapModal(bldg) {
+      if (bldg) selectMapBuilding(bldg);
+      switchWorkspace('map');
+    }
+
+    function selectMapBuilding(bldg) {
+      mapBldg = bldg;
+      const floors = getFloorsForBuilding(bldg);
+      mapFloor = floors[0].id;
+      mapRoom = getRoomsForFloor(bldg, mapFloor)[0].code;
+      renderMap();
+    }
+
+    function selectMapFloor(fl) {
+      mapFloor = fl;
+      mapRoom = getRoomsForFloor(mapBldg, fl)[0].code;
+      renderMap();
+    }
+
+    function selectMapRoom(code) {
+      mapRoom = code;
+      renderMap();
+    }
+
+    function renderMap() {
+      document.querySelectorAll('#mapBldgTabs .bldg-tab').forEach(b => b.classList.toggle('active', b.dataset.bldg === mapBldg));
+      const floors = getFloorsForBuilding(mapBldg);
+      const curFloor = floors.find(f => f.id === mapFloor) || floors[0];
+      mapFloor = curFloor.id;
+
+      document.getElementById('mapFloorList').innerHTML = floors.map(f => {
+        const rooms = getRoomsForFloor(mapBldg, f.id).map(r => r.code);
+        const aCnt = mapAlerts.filter(a => a.status === 'Active' && rooms.includes(a.location)).length;
+        const cCnt = posts.filter(p => p.status !== 'Resolved' && rooms.includes(p.location)).length;
+        return `<button class="floor-btn ${f.cls} ${f.id === mapFloor ? 'active' : ''}" onclick="selectMapFloor('${f.id}')">
+          <span>${f.label}</span>
+          <span>${aCnt ? `<span class="badge badge-red">${aCnt}</span>` : (cCnt ? `<span class="badge badge-amber">${cCnt}</span>` : '')}</span>
+        </button>`;
+      }).join('');
+
+      document.getElementById('mapFloorHeader').innerText = `${mapBldg} — ${curFloor.label}`;
+      document.getElementById('mapZoneBadge').innerText = curFloor.zone;
+
+      const rooms = getRoomsForFloor(mapBldg, mapFloor);
+      document.getElementById('mapRoomGrid').innerHTML = rooms.map(r => {
+        const hasAlert = mapAlerts.some(a => a.status === 'Active' && a.location === r.code);
+        const hasComp = posts.some(p => p.status !== 'Resolved' && p.location === r.code);
+        const dot = hasAlert ? 'dot-red' : (hasComp ? 'dot-amber' : 'dot-green');
+        return `<div class="room-tile ${r.code === mapRoom ? 'selected' : ''} ${hasAlert ? 'has-alert' : (hasComp ? 'has-complaint' : '')}" onclick="selectMapRoom('${r.code}')">
+          <span class="status-dot ${dot}"></span>
+          <div style="font-size:1.1rem;margin-bottom:4px;color:var(--accent);"><i class="fa-solid ${r.icon}"></i></div>
+          <div class="xs bold">${r.code}</div>
+          <div style="font-size:0.68rem;" class="muted">${r.name}</div>
+        </div>`;
+      }).join('');
+
+      // Inspector
+      const roomObj = rooms.find(r => r.code === mapRoom) || rooms[0];
+      mapRoom = roomObj.code;
+      document.getElementById('inspRoomCode').innerText = mapRoom;
+      document.getElementById('inspRoomMeta').innerText = `${mapBldg} • ${curFloor.zone} • ${roomObj.name}`;
+
+      const activeAlertsHere = mapAlerts.filter(a => a.status === 'Active' && a.location === mapRoom);
+      const openPostsHere = posts.filter(p => p.status !== 'Resolved' && p.location === mapRoom);
+      const isAdmin = currentUser?.role === 'admin';
+
+      // STRICT ROLE ACTIONS ON MAP
+      document.getElementById('inspActionBtns').innerHTML = isAdmin
+        ? `<button class="btn btn-outline btn-sm btn-pill" onclick="roomFilter='${mapRoom}';switchWorkspace('feed');renderFeed();"><i class="fa-solid fa-filter"></i> Filter Feed</button>` +
+          (activeAlertsHere.length ? `<button class="btn btn-success btn-sm btn-pill" onclick="resolveAlertsAtRoom('${mapRoom}')"><i class="fa-solid fa-circle-check"></i> Mark Alert Status Normal</button>` : '')
+        : `<button class="btn btn-primary btn-sm btn-pill" onclick="reportAtMapRoom('${mapRoom}')"><i class="fa-solid fa-plus"></i> Report Complaint Here</button>
+           <button class="btn btn-danger btn-sm btn-pill" onclick="openAlertModal('${mapRoom}')"><i class="fa-solid fa-triangle-exclamation"></i> Mark Campus Alert</button>`;
+
+      let detailsHtml = '';
+      if (activeAlertsHere.length) {
+        detailsHtml += activeAlertsHere.map(a => `
+          <div style="padding:10px;border-radius:10px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);margin-bottom:8px;" class="small">
+            <b style="color:#dc2626;"><i class="fa-solid fa-triangle-exclamation"></i> ALERT: ${esc(a.type)}</b> — ${esc(a.description)}
+            <div class="xs muted">Reported by ${esc(a.reported_by)} (${esc(a.created_at)})</div>
+          </div>`).join('');
+      }
+      if (openPostsHere.length) {
+        detailsHtml += openPostsHere.map(p => `
+          <div onclick="switchWorkspace('feed');document.getElementById('post-${p.id}')?.scrollIntoView({behavior:'smooth',block:'center'})"
+               style="padding:8px 10px;border-radius:10px;background:var(--card-solid);border:1px solid var(--card-border);margin-bottom:6px;cursor:pointer;display:flex;justify-content:space-between;" class="small">
+            <span><b>#${esc(p.complaint_code)}</b> ${esc(p.title)}</span>
+            <span class="badge badge-amber">${esc(p.status)}</span>
+          </div>`).join('');
+      }
+      if (!detailsHtml) detailsHtml = `<div class="small" style="color:#059669;"><i class="fa-solid fa-circle-check"></i> Status: <b>Normal</b> — No active alerts or open complaints at ${mapRoom}.</div>`;
+      document.getElementById('inspDetails').innerHTML = detailsHtml;
+    }
+
+    function searchMapRoom() {
+      const q = document.getElementById('mapSearchInput').value.trim().toUpperCase();
+      if (!q) return;
+      for (const b of ['SAC', 'NAC', 'PLAZA', 'LIB', 'ADM']) {
+        for (const f of getFloorsForBuilding(b)) {
+          const match = getRoomsForFloor(b, f.id).find(r => r.code.toUpperCase() === q || r.name.toUpperCase().includes(q));
+          if (match) { mapBldg = b; mapFloor = f.id; mapRoom = match.code; renderMap(); return; }
+        }
+      }
+      toast(`Location "${q}" not found. Try SAC302, NAC607, CLUB-04, LIB-LAB-602, or SAC-B2.`, 'warning');
+    }
+
+    function jumpToMapRoom(code) {
+      document.getElementById('mapSearchInput').value = code;
+      switchWorkspace('map');
+      searchMapRoom();
+    }
+
+    function reportAtMapRoom(code) {
+      switchWorkspace('feed');
+      document.getElementById('compLocation').value = code;
+      document.getElementById('compTitle').focus();
+      toast(`Tagged location: ${code}`, 'info');
+    }
+
+    function openAlertModal(code) {
+      if (currentUser?.role === 'admin') return;
+      document.getElementById('alertLocInput').value = code;
+      document.getElementById('alertDescInput').value = '';
+      openModal('alertModal');
+    }
+
+    async function submitMapAlert(e) {
+      e.preventDefault();
+      const location = document.getElementById('alertLocInput').value;
+      const type = document.getElementById('alertTypeInput').value;
+      const description = document.getElementById('alertDescInput').value.trim();
+      const newAlert = { id: Date.now(), location, building: detectBuilding(location), type, description, reported_by: currentUser.name, status: 'Active', created_at: 'Just now' };
+
+      if (phpOnline) {
+        try { await fetch(`${API_CFG.php}/alerts.php`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newAlert) }); } catch {}
+      }
+      mapAlerts.unshift(newAlert);
+      saveLocalData();
+      closeModal('alertModal');
+      renderAll();
+      toast(`Campus Alert broadcasted for ${location}!`, 'warning');
+    }
+
+    function resolveAlertsAtRoom(code) {
+      if (currentUser?.role !== 'admin') return;
+      mapAlerts.forEach(a => { if (a.location === code && a.status === 'Active') a.status = 'Normal'; });
+      saveLocalData();
+      renderAll();
+      toast(`${code} restored to Normal status!`, 'success');
+    }
+
+    /* =====================================================================
+       8. CONTEXT-AWARE AI CHATBOT, MODALS & UTILITIES
+       ===================================================================== */
+    async function sendChat() {
+      const inp = document.getElementById('chatInput');
+      const msg = inp.value.trim(); if (!msg) return;
+      appendChat(esc(msg), 'user');
+      inp.value = '';
+
+      const idMatch = msg.match(/#?(CMP-\d+)/i);
+      if (idMatch) {
+        const p = posts.find(x => x.complaint_code.toUpperCase() === idMatch[1].toUpperCase());
+        return appendChat(p ? `<b>#${p.complaint_code} (${p.location}):</b> "${esc(p.title)}" is <b>${p.status}</b> (${p.priority} priority) with ${p.vote_count} votes.` : `Ticket #${idMatch[1].toUpperCase()} not found.`, 'bot');
+      }
+
+      if (flaskOnline) {
+        try {
+          const r = await fetch(`${API_CFG.flask}/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: msg }) });
+          if (r.ok) { const d = await r.json(); if (d.reply) return appendChat(esc(d.reply), 'bot'); }
+        } catch {}
+      }
+
+      const l = msg.toLowerCase();
+      let reply = 'Ask me about a ticket ID (e.g., <b>#CMP-1042</b>) or campus zones: <b>SAC</b>, <b>NAC</b>, <b>Library</b>, <b>Plaza</b>, <b>Clubs</b>, or <b>Parking</b>.';
+      if (/parking|basement|b1|b2|b3/.test(l)) reply = 'Basements <b>B1, B2, and B3</b> under SAC & NAC are dedicated to Student & Faculty Parking.';
+      else if (/library|lab/.test(l)) reply = 'Library Building Floors <b>2–4</b> house the Study Hall & Library; Floors <b>5–7</b> house Computer Labs (LIB-LAB-501 to 705).';
+      else if (/plaza|club/.test(l)) reply = 'The <b>Open Roof Plaza</b> connects to <b>20 Student Club Rooms</b> (CLUB-01 to CLUB-20).';
+      else if (/lounge/.test(l)) reply = 'Floor 1 of both SAC & NAC contains the <b>Male Lounge</b> and <b>Female Lounge</b>.';
+      appendChat(reply, 'bot');
+    }
+
+    function appendChat(html, cls) {
+      const b = document.getElementById('chatMessages');
+      const d = document.createElement('div'); d.className = `chat-msg ${cls}`; d.innerHTML = html;
+      b.appendChild(d); b.scrollTop = b.scrollHeight;
+    }
+
+    function openLightbox(id) {
+      const p = posts.find(x => x.id === id); if (!p) return;
+      document.getElementById('lightboxTitle').innerText = `#${p.complaint_code} — ${p.location}`;
+      document.getElementById('lightboxBody').innerHTML = p.photo_svg || `<img src="${p.photo_url}" style="max-width:100%;max-height:75vh;border-radius:10px;">`;
+      openModal('lightboxModal');
+    }
+
+    function openModal(id) {
+      if (id === 'backendModal') {
+        document.getElementById('cfgPhpUrl').value = API_CFG.php;
+        document.getElementById('cfgFlaskUrl').value = API_CFG.flask;
+      }
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); localStorage.setItem(LS_THEME, t); }
+
+    function toast(msg, type = 'info') {
+      const colors = { success: '#10b981', warning: '#f59e0b', info: '#2563eb' };
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      el.style.background = colors[type] || '#0f172a';
+      el.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${msg}</span>`;
+      document.getElementById('toastStack').appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  </script>
+</body>
+</html>
